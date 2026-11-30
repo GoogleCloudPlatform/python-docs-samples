@@ -23,6 +23,8 @@ from google.auth.transport.requests import Request
 import httpx
 
 
+# agent_name accepts short ("agents/AGENT_ID") or full
+# ("projects/{project_id}/locations/{location}/agents/AGENT_ID") format.
 def clone_remote_agent(
     agent_name: str = "projects/PROJECT_ID/locations/LOCATION/agents/AGENT_ID",
     model: str = "gemini-2.5-flash",

@@ -41,6 +41,8 @@ def initialize_registry_client() -> AgentRegistry:
 
 
 # [START agentregistry_adk_compose_multi_agent]
+# agent_name and mcp_server_name accept short ("agents/AGENT_ID",
+# "mcpServers/SERVER_ID") or full resource name format.
 def compose_multi_agent(
     agent_name: str = "agents/AGENT_ID",
     mcp_server_name: str = "mcpServers/SERVER_ID",
