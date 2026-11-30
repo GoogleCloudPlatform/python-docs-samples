@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+# [START agentregistry_adk_clone_remote_agent]
 from collections.abc import Iterator
 import os
 
@@ -38,7 +39,6 @@ def clone_remote_agent(
         location=location,
     )
 
-    # [START agentregistry_adk_clone_remote_agent]
     class GoogleAuth(httpx.Auth):
         def __init__(self) -> None:
             self.creds, _ = google.auth.default()
@@ -73,8 +73,8 @@ def clone_remote_agent(
         name="hotel_orchestrator",
         sub_agents=[base_remote_agent.clone()],
     )
-    # [END agentregistry_adk_clone_remote_agent]
     return flight_orchestrator, hotel_orchestrator
+# [END agentregistry_adk_clone_remote_agent]
 
 
 if __name__ == "__main__":

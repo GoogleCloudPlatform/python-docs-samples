@@ -22,12 +22,8 @@ from google.auth.transport.requests import Request
 import httpx
 
 
-def compose_multi_agent(
-    agent_name: str = "agents/AGENT_ID",
-    mcp_server_name: str = "mcpServers/SERVER_ID",
-    model: str = "gemini-2.5-flash",
-) -> LlmAgent:
-    """Initializes AgentRegistry and composes an orchestrator LlmAgent."""
+def initialize_registry_client() -> AgentRegistry:
+    """Initializes the AgentRegistry client from environment variables."""
     # [START agentregistry_adk_initialize_client]
     project_id = os.environ.get("GOOGLE_CLOUD_PROJECT")
     location = os.environ.get("GOOGLE_CLOUD_LOCATION", "global")
@@ -40,9 +36,19 @@ def compose_multi_agent(
         project_id=project_id,
         location=location,
     )
+    return registry
     # [END agentregistry_adk_initialize_client]
 
-    # [START agentregistry_adk_compose_multi_agent]
+
+# [START agentregistry_adk_compose_multi_agent]
+def compose_multi_agent(
+    agent_name: str = "agents/AGENT_ID",
+    mcp_server_name: str = "mcpServers/SERVER_ID",
+    model: str = "gemini-2.5-flash",
+) -> LlmAgent:
+    """Initializes AgentRegistry and composes an orchestrator LlmAgent."""
+    registry = initialize_registry_client()
+
     class GoogleAuth(httpx.Auth):
         def __init__(self) -> None:
             self.creds, _ = google.auth.default()
@@ -66,7 +72,7 @@ def compose_multi_agent(
     )
     my_mcp_toolset = registry.get_mcp_toolset(mcp_server_name=mcp_server_name)
 
-    main_agent = LlmAgent(
+    root_agent = LlmAgent(
         model=model,
         name="travel_orchestrator",
         instruction=(
@@ -76,8 +82,8 @@ def compose_multi_agent(
         tools=[my_mcp_toolset],
         sub_agents=[my_remote_agent],
     )
-    # [END agentregistry_adk_compose_multi_agent]
-    return main_agent
+    return root_agent
+# [END agentregistry_adk_compose_multi_agent]
 
 
 if __name__ == "__main__":

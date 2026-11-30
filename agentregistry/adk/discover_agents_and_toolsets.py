@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+# [START agentregistry_adk_discover_agents_and_toolsets]
 import os
 from typing import Any
 
@@ -20,13 +21,14 @@ from google.adk.integrations.agent_registry import AgentRegistry
 from google.adk.tools.mcp_tool.mcp_toolset import McpToolset
 
 
+# agent_name and mcp_server_name accept short ("agents/AGENT_ID",
+# "mcpServers/SERVER_ID") or full resource name format.
 def discover_agents_and_toolsets(
     agent_name: str = "agents/AGENT_ID",
     mcp_server_name: str = "mcpServers/SERVER_ID",
     filter_str: str = 'skills.tags:"translation"',
 ) -> tuple[dict[str, Any], RemoteA2aAgent, McpToolset]:
     """Discovers agents by skill tag and fetches a remote agent and MCP toolset."""
-    # [START agentregistry_adk_discover_agents_and_toolsets]
     project_id = os.environ.get("GOOGLE_CLOUD_PROJECT")
     location = os.environ.get("GOOGLE_CLOUD_LOCATION", "global")
 
@@ -46,8 +48,8 @@ def discover_agents_and_toolsets(
 
     # Retrieve an MCP toolset using its resource name
     bq_toolset = registry.get_mcp_toolset(mcp_server_name=mcp_server_name)
-    # [END agentregistry_adk_discover_agents_and_toolsets]
     return translator_agents, summarizer_agent, bq_toolset
+# [END agentregistry_adk_discover_agents_and_toolsets]
 
 
 if __name__ == "__main__":

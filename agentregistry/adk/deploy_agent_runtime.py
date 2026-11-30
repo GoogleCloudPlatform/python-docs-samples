@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+# [START agentregistry_deploy_agent_runtime]
 import os
 from typing import Any
 
@@ -41,15 +42,14 @@ def deploy_agent_runtime(
     if staging_bucket:
         config["staging_bucket"] = staging_bucket
 
-    # [START agentregistry_deploy_agent_runtime]
-    # Create and deploy the agent
-    # This action automatically registers the agent in Agent Registry
+    # Create and deploy the agent.
+    # This action automatically registers the agent in Agent Registry.
     remote_agent = client.agent_engines.create(
         agent=my_a2a_agent,
         config=config,
     )
-    # [END agentregistry_deploy_agent_runtime]
     return remote_agent
+# [END agentregistry_deploy_agent_runtime]
 
 
 if __name__ == "__main__":
