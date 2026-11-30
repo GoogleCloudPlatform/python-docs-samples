@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+# [START agentregistry_adk_resolve_auth_bindings_3lo]
 import os
 
 from google.adk.agents.llm_agent import LlmAgent
@@ -26,7 +27,6 @@ def resolve_auth_bindings_3lo(
     model: str = "gemini-2.5-flash",
 ) -> LlmAgent:
     """Fetches an MCP toolset with 3-legged OAuth bindings and continue_uri."""
-    # [START agentregistry_adk_resolve_auth_bindings_3lo]
     project_id = os.environ.get("GOOGLE_CLOUD_PROJECT")
     location = os.environ.get("GOOGLE_CLOUD_LOCATION", "global")
 
@@ -59,8 +59,8 @@ def resolve_auth_bindings_3lo(
         ),
         tools=[my_mcp_toolset],
     )
-    # [END agentregistry_adk_resolve_auth_bindings_3lo]
     return maps_agent
+# [END agentregistry_adk_resolve_auth_bindings_3lo]
 
 
 if __name__ == "__main__":

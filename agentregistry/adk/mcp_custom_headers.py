@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+# [START agentregistry_adk_mcp_custom_headers]
 import os
 from typing import Any
 
@@ -19,7 +20,6 @@ from google.adk.integrations.agent_registry import AgentRegistry
 from google.adk.tools.mcp_tool.mcp_toolset import McpToolset
 
 
-# [START agentregistry_adk_mcp_custom_headers]
 def my_auth_headers(context: Any) -> dict[str, str]:
     """Returns custom headers injected into MCP toolset requests."""
     external_api_key = os.environ.get("API_KEY", "")
@@ -51,8 +51,8 @@ def get_external_mcp_toolset(
     )
 
     external_mcp_toolset = registry.get_mcp_toolset(mcp_server_name=mcp_server_name)
-    # [END agentregistry_adk_mcp_custom_headers]
     return external_mcp_toolset
+# [END agentregistry_adk_mcp_custom_headers]
 
 
 if __name__ == "__main__":

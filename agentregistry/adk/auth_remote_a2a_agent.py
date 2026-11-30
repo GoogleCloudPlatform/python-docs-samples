@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+# [START agentregistry_adk_auth_remote_a2a_agent]
 from collections.abc import Iterator
 import os
 
@@ -22,11 +23,12 @@ from google.auth.transport.requests import Request
 import httpx
 
 
+# agent_name accepts short ("agents/AGENT_ID") or full
+# ("projects/{project_id}/locations/{location}/agents/AGENT_ID") format.
 def auth_remote_a2a_agent(
     agent_name: str = "agents/AGENT_ID",
 ) -> RemoteA2aAgent:
     """Authenticates a remote A2A agent with Application Default Credentials."""
-    # [START agentregistry_adk_auth_remote_a2a_agent]
     class GoogleAuth(httpx.Auth):
         def __init__(self) -> None:
             self.creds, _ = google.auth.default()
@@ -63,8 +65,8 @@ def auth_remote_a2a_agent(
         agent_name=agent_name,
         httpx_client=httpx_client,
     )
-    # [END agentregistry_adk_auth_remote_a2a_agent]
     return my_remote_agent
+# [END agentregistry_adk_auth_remote_a2a_agent]
 
 
 if __name__ == "__main__":

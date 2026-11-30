@@ -12,17 +12,19 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+# [START agentregistry_adk_auth_mcp_toolset]
 import os
 
 from google.adk.integrations.agent_registry import AgentRegistry
 from google.adk.tools.mcp_tool.mcp_toolset import McpToolset
 
 
+# mcp_server_name accepts short ("mcpServers/SERVER_ID") or full
+# ("projects/{project_id}/locations/{location}/mcpServers/SERVER_ID") format.
 def auth_mcp_toolset(
     mcp_server_name: str = "mcpServers/SERVER_ID",
 ) -> McpToolset:
     """Retrieves an MCP toolset authenticated with Application Default Credentials."""
-    # [START agentregistry_adk_auth_mcp_toolset]
     # Initialize the registry client
     project_id = os.environ.get("GOOGLE_CLOUD_PROJECT")
     location = os.environ.get("GOOGLE_CLOUD_LOCATION", "global")
@@ -37,8 +39,8 @@ def auth_mcp_toolset(
 
     # Retrieve an MCP toolset using its resource name
     my_mcp_toolset = registry.get_mcp_toolset(mcp_server_name=mcp_server_name)
-    # [END agentregistry_adk_auth_mcp_toolset]
     return my_mcp_toolset
+# [END agentregistry_adk_auth_mcp_toolset]
 
 
 if __name__ == "__main__":
