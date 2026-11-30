@@ -68,8 +68,8 @@ def forecast_precipitation(
         forecast_rows = list(query_job.result())
     except exceptions.GoogleAPICallError as err:
         print(
-            f"error: failed to run AI.FORECAST on table '{table_id}': "
-            f"{err.message}",
+            f"error: failed to run AI.FORECAST on table "
+            f"'{dataset_id}.{table_id}': {err.message}",
             file=sys.stderr,
         )
     else:

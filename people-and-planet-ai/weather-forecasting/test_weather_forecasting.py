@@ -75,14 +75,18 @@ def test_fetch_weather_patch_success(capsys: pytest.CaptureFixture[str]) -> None
         patch.object(
             fetch_weather_patch.google.auth,
             "default",
+            autospec=True,
             return_value=(fake_creds, "test-proj"),
         ),
-        patch.object(fetch_weather_patch.ee, "Initialize"),
-        patch.object(fetch_weather_patch.ee, "ImageCollection"),
-        patch.object(fetch_weather_patch.ee, "Image"),
-        patch.object(fetch_weather_patch.ee.Geometry, "Point"),
+        patch.object(fetch_weather_patch.ee, "Initialize", autospec=True),
+        patch.object(fetch_weather_patch.ee, "ImageCollection", autospec=True),
+        patch.object(fetch_weather_patch.ee, "Image", autospec=True),
+        patch.object(fetch_weather_patch.ee.Geometry, "Point", autospec=True),
         patch.object(
-            fetch_weather_patch.ee.data, "computePixels", return_value=npy_bytes
+            fetch_weather_patch.ee.data,
+            "computePixels",
+            autospec=True,
+            return_value=npy_bytes,
         ),
     ):
         fetch_weather_patch.fetch_weather_patch("test-project-id")
@@ -109,15 +113,17 @@ def test_fetch_weather_patch_rejects_pickled_object_npy(
         patch.object(
             fetch_weather_patch.google.auth,
             "default",
+            autospec=True,
             return_value=(fake_creds, "test-proj"),
         ),
-        patch.object(fetch_weather_patch.ee, "Initialize"),
-        patch.object(fetch_weather_patch.ee, "ImageCollection"),
-        patch.object(fetch_weather_patch.ee, "Image"),
-        patch.object(fetch_weather_patch.ee.Geometry, "Point"),
+        patch.object(fetch_weather_patch.ee, "Initialize", autospec=True),
+        patch.object(fetch_weather_patch.ee, "ImageCollection", autospec=True),
+        patch.object(fetch_weather_patch.ee, "Image", autospec=True),
+        patch.object(fetch_weather_patch.ee.Geometry, "Point", autospec=True),
         patch.object(
             fetch_weather_patch.ee.data,
             "computePixels",
+            autospec=True,
             return_value=buf.getvalue(),
         ),
     ):
@@ -136,11 +142,13 @@ def test_fetch_weather_patch_error(capsys: pytest.CaptureFixture[str]) -> None:
         patch.object(
             fetch_weather_patch.google.auth,
             "default",
+            autospec=True,
             return_value=(fake_creds, "test-proj"),
         ),
         patch.object(
             fetch_weather_patch.ee,
             "Initialize",
+            autospec=True,
             side_effect=ee.EEException("Earth Engine API not enabled"),
         ),
     ):
@@ -170,11 +178,13 @@ def test_build_synthetic_storm_patch_and_visualize() -> None:
         patch.object(
             fetch_weather_patch.google.auth,
             "default",
+            autospec=True,
             return_value=(MagicMock(), "offline-test-project"),
         ),
         patch.object(
             fetch_weather_patch.ee,
             "Initialize",
+            autospec=True,
             side_effect=ee.EEException("Offline test"),
         ),
     ):
@@ -239,14 +249,18 @@ def test_build_synthetic_storm_patch_and_visualize() -> None:
         patch.object(
             fetch_weather_patch.google.auth,
             "default",
+            autospec=True,
             return_value=(fake_creds, "test-proj"),
         ),
-        patch.object(fetch_weather_patch.ee, "Initialize"),
-        patch.object(fetch_weather_patch.ee, "ImageCollection"),
-        patch.object(fetch_weather_patch.ee, "Image"),
-        patch.object(fetch_weather_patch.ee.Geometry, "Point"),
+        patch.object(fetch_weather_patch.ee, "Initialize", autospec=True),
+        patch.object(fetch_weather_patch.ee, "ImageCollection", autospec=True),
+        patch.object(fetch_weather_patch.ee, "Image", autospec=True),
+        patch.object(fetch_weather_patch.ee.Geometry, "Point", autospec=True),
         patch.object(
-            fetch_weather_patch.ee.data, "computePixels", return_value=npy_bytes
+            fetch_weather_patch.ee.data,
+            "computePixels",
+            autospec=True,
+            return_value=npy_bytes,
         ) as mock_compute,
     ):
         first = fetch_weather_patch.get_storm_patch_arrays("cached-proj", patch_size=16)
@@ -319,6 +333,7 @@ def test_load_weather_time_series_success(capsys: pytest.CaptureFixture[str]) ->
         patch.object(
             load_weather_time_series.beam.io,
             "WriteToBigQuery",
+            autospec=True,
             return_value=load_weather_time_series.beam.Map(lambda row: row),
         ),
     ):
@@ -340,6 +355,27 @@ def test_load_weather_time_series_success(capsys: pytest.CaptureFixture[str]) ->
     assert "test-project-id" not in captured.out
     assert "Resource ID:" not in captured.out
     assert captured.err == ""
+
+
+def test_load_weather_time_series_error(capsys: pytest.CaptureFixture[str]) -> None:
+    with patch.object(
+        load_weather_time_series.bigquery, "Client", autospec=True
+    ) as mock_bq_cls:
+        mock_bq_cls.return_value.create_dataset.side_effect = exceptions.Forbidden(
+            "Permission denied"
+        )
+        load_weather_time_series.load_weather_time_series(
+            project_id="test-project-id",
+            dataset_id="weather_forecasting",
+            table_id="storm_hourly_observations",
+            beam_args=["--runner=DirectRunner"],
+        )
+
+    captured = capsys.readouterr()
+    assert "error: failed to load weather time series" in captured.err
+    assert "weather_forecasting.storm_hourly_observations" in captured.err
+    assert "test-project-id" not in captured.err
+    assert "Resource ID:" not in captured.err
 
 
 def test_forecast_precipitation_success(capsys: pytest.CaptureFixture[str]) -> None:
@@ -398,7 +434,7 @@ def test_forecast_precipitation_error(capsys: pytest.CaptureFixture[str]) -> Non
 
     captured = capsys.readouterr()
     assert "error: failed to run AI.FORECAST" in captured.err
-    assert "missing_table" in captured.err
+    assert "weather_forecasting.missing_table" in captured.err
     assert "test-project-id" not in captured.err
     assert "Resource ID:" not in captured.err
 

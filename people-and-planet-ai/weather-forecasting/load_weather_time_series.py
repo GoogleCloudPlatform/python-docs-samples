@@ -131,7 +131,7 @@ def load_weather_time_series(
     except (exceptions.GoogleAPICallError, RuntimeError) as err:
         print(
             f"error: failed to load weather time series into table "
-            f"'{table_id}': {err}",
+            f"'{dataset_id}.{table_id}': {err}",
             file=sys.stderr,
         )
     else:

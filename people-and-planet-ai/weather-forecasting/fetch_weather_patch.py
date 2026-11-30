@@ -73,7 +73,7 @@ def fetch_weather_patch(project_id: str) -> None:
         ee.Initialize(
             credentials=credentials.with_quota_project(None),
             project=project_id,
-            opt_url="https://earthengine-highvolume.googleapis.com",
+            url="https://earthengine-highvolume.googleapis.com",
         )
 
         target_dt = datetime.fromisoformat(storm_iso_time)
@@ -218,7 +218,7 @@ def _initialize_earth_engine(project_id: str) -> None:
     ee.Initialize(
         credentials=credentials.with_quota_project(None),
         project=project_id,
-        opt_url="https://earthengine-highvolume.googleapis.com",
+        url="https://earthengine-highvolume.googleapis.com",
     )
 
 
