@@ -17,6 +17,14 @@
         "destructiveHint": true,
         "idempotentHint": false,
         "openWorldHint": true
+      },
+      "_meta": {
+        "com.googleapis.iap/PolicyHints": {
+          "authorization": {
+            "toolDisabled": false,
+            "hitlMode": "HITL_MODE_ALWAYS"
+          }
+        }
       }
     }
   ]
