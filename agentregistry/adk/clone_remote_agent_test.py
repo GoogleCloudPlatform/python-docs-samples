@@ -13,19 +13,16 @@
 # limitations under the License.
 
 import clone_remote_agent
-import pytest
 
 
 def test_clone_remote_agent(
-    monkeypatch: pytest.MonkeyPatch,
     project_id: str,
     location: str,
     agent_id: str,
 ) -> None:
-    monkeypatch.setenv("GOOGLE_CLOUD_PROJECT", project_id)
-    monkeypatch.setenv("GOOGLE_CLOUD_LOCATION", location)
-
     flight_orchestrator, hotel_orchestrator = clone_remote_agent.clone_remote_agent(
+        project_id=project_id,
+        location=location,
         agent_name=f"projects/{project_id}/locations/{location}/agents/{agent_id}",
     )
 

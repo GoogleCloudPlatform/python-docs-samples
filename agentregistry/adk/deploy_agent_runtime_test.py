@@ -15,23 +15,20 @@
 import uuid
 
 import deploy_agent_runtime
-import pytest
 import vertexai
 
 
 def test_deploy_agent_runtime(
-    monkeypatch: pytest.MonkeyPatch,
     project_id: str,
     staging_bucket: str,
 ) -> None:
     location = "us-central1"
-    monkeypatch.setenv("GOOGLE_CLOUD_PROJECT", project_id)
-    monkeypatch.setenv("GOOGLE_CLOUD_LOCATION", location)
-
     display_name = f"agentregistry-test-{uuid.uuid4().hex[:8]}"
     remote_agent = None
     try:
         remote_agent = deploy_agent_runtime.deploy_agent_runtime(
+            project_id=project_id,
+            location=location,
             staging_bucket=staging_bucket,
             display_name=display_name,
         )

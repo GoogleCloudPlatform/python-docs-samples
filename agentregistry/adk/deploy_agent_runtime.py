@@ -13,7 +13,6 @@
 # limitations under the License.
 
 # [START agentregistry_deploy_agent_runtime]
-import os
 from typing import Any
 
 import vertexai
@@ -21,16 +20,12 @@ from vertexai.agent_engines.templates.a2a import default_a2a_agent
 
 
 def deploy_agent_runtime(
+    project_id: str = "PROJECT_ID",
+    location: str = "us-central1",
     staging_bucket: str | None = None,
     display_name: str = "my-support-agent",
 ) -> Any:
     """Deploys an A2A agent to Vertex AI Agent Engine."""
-    project_id = os.environ.get("GOOGLE_CLOUD_PROJECT")
-    location = os.environ.get("GOOGLE_CLOUD_LOCATION", "us-central1")
-
-    if not project_id:
-        raise ValueError("GOOGLE_CLOUD_PROJECT environment variable not set.")
-
     client = vertexai.Client(project=project_id, location=location)
     my_a2a_agent = default_a2a_agent()
 

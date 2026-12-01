@@ -13,21 +13,18 @@
 # limitations under the License.
 
 import discover_agents_and_toolsets
-import pytest
 
 
 def test_discover_agents_and_toolsets(
-    monkeypatch: pytest.MonkeyPatch,
     project_id: str,
     location: str,
     agent_id: str,
     mcp_server_id: str,
 ) -> None:
-    monkeypatch.setenv("GOOGLE_CLOUD_PROJECT", project_id)
-    monkeypatch.setenv("GOOGLE_CLOUD_LOCATION", location)
-
     agents_response, remote_agent, mcp_toolset = (
         discover_agents_and_toolsets.discover_agents_and_toolsets(
+            project_id=project_id,
+            location=location,
             agent_name=f"agents/{agent_id}",
             mcp_server_name=f"mcpServers/{mcp_server_id}",
         )

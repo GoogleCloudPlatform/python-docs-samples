@@ -14,7 +14,6 @@
 
 # [START agentregistry_adk_clone_remote_agent]
 from collections.abc import Iterator
-import os
 
 from google.adk.agents.llm_agent import LlmAgent
 from google.adk.integrations.agent_registry import AgentRegistry
@@ -26,16 +25,12 @@ import httpx
 # agent_name accepts short ("agents/AGENT_ID") or full
 # ("projects/{project_id}/locations/{location}/agents/AGENT_ID") format.
 def clone_remote_agent(
+    project_id: str = "PROJECT_ID",
+    location: str = "global",
     agent_name: str = "projects/PROJECT_ID/locations/LOCATION/agents/AGENT_ID",
     model: str = "gemini-2.5-flash",
 ) -> tuple[LlmAgent, LlmAgent]:
     """Fetches a remote A2A agent once and clones it across orchestrators."""
-    project_id = os.environ.get("GOOGLE_CLOUD_PROJECT")
-    location = os.environ.get("GOOGLE_CLOUD_LOCATION", "global")
-
-    if not project_id:
-        raise ValueError("GOOGLE_CLOUD_PROJECT environment variable not set.")
-
     registry = AgentRegistry(
         project_id=project_id,
         location=location,

@@ -18,7 +18,7 @@ import pytest
 import resolve_auth_bindings
 
 
-def test_resolve_auth_bindings(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_resolve_auth_bindings() -> None:
     project_id = os.environ.get("GOOGLE_CLOUD_PROJECT")
     mcp_server_id = os.environ.get("AGENTREGISTRY_TEST_MCP_SERVER_ID")
     if not project_id or not mcp_server_id:
@@ -26,12 +26,10 @@ def test_resolve_auth_bindings(monkeypatch: pytest.MonkeyPatch) -> None:
             "GOOGLE_CLOUD_PROJECT and AGENTREGISTRY_TEST_MCP_SERVER_ID must be set."
         )
 
-    monkeypatch.setenv("GOOGLE_CLOUD_PROJECT", project_id)
-    monkeypatch.setenv(
-        "GOOGLE_CLOUD_LOCATION", os.environ.get("GOOGLE_CLOUD_LOCATION", "global")
-    )
-
+    location = os.environ.get("GOOGLE_CLOUD_LOCATION", "global")
     agent = resolve_auth_bindings.resolve_auth_bindings(
+        project_id=project_id,
+        location=location,
         mcp_server_name=f"mcpServers/{mcp_server_id}",
     )
     assert agent.name == "maps_agent"
