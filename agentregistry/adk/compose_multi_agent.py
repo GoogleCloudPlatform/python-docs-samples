@@ -14,7 +14,6 @@
 
 # [START agentregistry_adk_initialize_client]
 from collections.abc import Iterator
-import os
 
 from google.adk.agents.llm_agent import LlmAgent
 from google.adk.integrations.agent_registry import AgentRegistry
@@ -23,14 +22,11 @@ from google.auth.transport.requests import Request
 import httpx
 
 
-def initialize_registry_client() -> AgentRegistry:
-    """Initializes the AgentRegistry client from environment variables."""
-    project_id = os.environ.get("GOOGLE_CLOUD_PROJECT")
-    location = os.environ.get("GOOGLE_CLOUD_LOCATION", "global")
-
-    if not project_id:
-        raise ValueError("GOOGLE_CLOUD_PROJECT environment variable not set.")
-
+def initialize_registry_client(
+    project_id: str = "PROJECT_ID",
+    location: str = "global",
+) -> AgentRegistry:
+    """Initializes the AgentRegistry client."""
     # Initialize the client
     registry = AgentRegistry(
         project_id=project_id,
@@ -44,12 +40,17 @@ def initialize_registry_client() -> AgentRegistry:
 # agent_name and mcp_server_name accept short ("agents/AGENT_ID",
 # "mcpServers/SERVER_ID") or full resource name format.
 def compose_multi_agent(
+    project_id: str = "PROJECT_ID",
+    location: str = "global",
     agent_name: str = "agents/AGENT_ID",
     mcp_server_name: str = "mcpServers/SERVER_ID",
     model: str = "gemini-3.8-flash",
 ) -> LlmAgent:
     """Initializes AgentRegistry and composes an orchestrator LlmAgent."""
-    registry = initialize_registry_client()
+    registry = initialize_registry_client(
+        project_id=project_id,
+        location=location,
+    )
 
     class GoogleAuth(httpx.Auth):
         def __init__(self) -> None:

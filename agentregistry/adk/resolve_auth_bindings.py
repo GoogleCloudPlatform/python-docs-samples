@@ -13,8 +13,6 @@
 # limitations under the License.
 
 # [START agentregistry_adk_resolve_auth_bindings]
-import os
-
 from google.adk.agents.llm_agent import LlmAgent
 from google.adk.auth.credential_manager import CredentialManager
 from google.adk.integrations.agent_identity import GcpAuthProvider
@@ -22,16 +20,12 @@ from google.adk.integrations.agent_registry import AgentRegistry
 
 
 def resolve_auth_bindings(
+    project_id: str = "PROJECT_ID",
+    location: str = "global",
     mcp_server_name: str = "mcpServers/SERVER_ID",
     model: str = "gemini-3.8-flash",
 ) -> LlmAgent:
     """Fetches an authenticated MCP toolset with resolved auth provider bindings."""
-    project_id = os.environ.get("GOOGLE_CLOUD_PROJECT")
-    location = os.environ.get("GOOGLE_CLOUD_LOCATION", "global")
-
-    if not project_id:
-        raise ValueError("GOOGLE_CLOUD_PROJECT environment variable not set.")
-
     # Register the auth provider
     CredentialManager.register_auth_provider(GcpAuthProvider())
 

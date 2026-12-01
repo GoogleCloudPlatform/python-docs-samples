@@ -13,7 +13,6 @@
 # limitations under the License.
 
 # [START agentregistry_adk_discover_agents_and_toolsets]
-import os
 from typing import Any
 
 from google.adk.agents.remote_a2a_agent import RemoteA2aAgent
@@ -24,17 +23,13 @@ from google.adk.tools.mcp_tool.mcp_toolset import McpToolset
 # agent_name and mcp_server_name accept short ("agents/AGENT_ID",
 # "mcpServers/SERVER_ID") or full resource name format.
 def discover_agents_and_toolsets(
+    project_id: str = "PROJECT_ID",
+    location: str = "global",
     agent_name: str = "agents/AGENT_ID",
     mcp_server_name: str = "mcpServers/SERVER_ID",
     filter_str: str = 'skills.tags:"translation"',
 ) -> tuple[dict[str, Any], RemoteA2aAgent, McpToolset]:
     """Discovers agents by skill tag and fetches a remote agent and MCP toolset."""
-    project_id = os.environ.get("GOOGLE_CLOUD_PROJECT")
-    location = os.environ.get("GOOGLE_CLOUD_LOCATION", "global")
-
-    if not project_id:
-        raise ValueError("GOOGLE_CLOUD_PROJECT environment variable not set.")
-
     registry = AgentRegistry(
         project_id=project_id,
         location=location,

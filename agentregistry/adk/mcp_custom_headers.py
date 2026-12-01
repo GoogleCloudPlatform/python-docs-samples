@@ -30,17 +30,13 @@ def my_auth_headers(context: Any) -> dict[str, str]:
 
 
 def get_external_mcp_toolset(
+    project_id: str = "PROJECT_ID",
+    location: str = "global",
     mcp_server_name: str = (
         "projects/PROJECT_ID/locations/LOCATION/mcpServers/EXTERNAL_SERVER_ID"
     ),
 ) -> McpToolset:
     """Initializes AgentRegistry with header_provider and fetches an MCP toolset."""
-    project_id = os.environ.get("GOOGLE_CLOUD_PROJECT")
-    location = os.environ.get("GOOGLE_CLOUD_LOCATION", "global")
-
-    if not project_id:
-        raise ValueError("GOOGLE_CLOUD_PROJECT environment variable not set.")
-
     # Initialize the registry client.
     # The header_provider is sent to the target MCP server during invocation,
     # not to authenticate against the Agent Registry API (which uses ADC).

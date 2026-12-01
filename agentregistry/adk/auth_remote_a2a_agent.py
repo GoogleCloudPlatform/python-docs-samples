@@ -14,7 +14,6 @@
 
 # [START agentregistry_adk_auth_remote_a2a_agent]
 from collections.abc import Iterator
-import os
 
 from google.adk.agents.remote_a2a_agent import RemoteA2aAgent
 from google.adk.integrations.agent_registry import AgentRegistry
@@ -26,6 +25,8 @@ import httpx
 # agent_name accepts short ("agents/AGENT_ID") or full
 # ("projects/{project_id}/locations/{location}/agents/AGENT_ID") format.
 def auth_remote_a2a_agent(
+    project_id: str = "PROJECT_ID",
+    location: str = "global",
     agent_name: str = "agents/AGENT_ID",
 ) -> RemoteA2aAgent:
     """Authenticates a remote A2A agent with Application Default Credentials."""
@@ -41,13 +42,6 @@ def auth_remote_a2a_agent(
                 request.headers,
             )
             yield request
-
-    # Initialize the registry client
-    project_id = os.environ.get("GOOGLE_CLOUD_PROJECT")
-    location = os.environ.get("GOOGLE_CLOUD_LOCATION", "global")
-
-    if not project_id:
-        raise ValueError("GOOGLE_CLOUD_PROJECT environment variable not set.")
 
     registry = AgentRegistry(
         project_id=project_id,

@@ -37,11 +37,11 @@ def test_get_external_mcp_toolset(monkeypatch: pytest.MonkeyPatch) -> None:
         )
 
     location = os.environ.get("GOOGLE_CLOUD_LOCATION", "global")
-    monkeypatch.setenv("GOOGLE_CLOUD_PROJECT", project_id)
-    monkeypatch.setenv("GOOGLE_CLOUD_LOCATION", location)
     monkeypatch.setenv("API_KEY", "test-api-key")
 
     toolset = mcp_custom_headers.get_external_mcp_toolset(
+        project_id=project_id,
+        location=location,
         mcp_server_name=(
             f"projects/{project_id}/locations/{location}"
             f"/mcpServers/{external_server_id}"

@@ -13,20 +13,17 @@
 # limitations under the License.
 
 import compose_multi_agent
-import pytest
 
 
 def test_compose_multi_agent(
-    monkeypatch: pytest.MonkeyPatch,
     project_id: str,
     location: str,
     agent_id: str,
     mcp_server_id: str,
 ) -> None:
-    monkeypatch.setenv("GOOGLE_CLOUD_PROJECT", project_id)
-    monkeypatch.setenv("GOOGLE_CLOUD_LOCATION", location)
-
     orchestrator = compose_multi_agent.compose_multi_agent(
+        project_id=project_id,
+        location=location,
         agent_name=f"agents/{agent_id}",
         mcp_server_name=f"mcpServers/{mcp_server_id}",
     )
