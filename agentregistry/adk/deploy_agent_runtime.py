@@ -32,7 +32,10 @@ def deploy_agent_runtime(
     config: dict[str, Any] = {
         "display_name": display_name,
         "description": "An agent that handles support tickets.",
-        "requirements": ["google-cloud-aiplatform[agent_engines,a2a]"],
+        "requirements": [
+            "google-cloud-aiplatform[agent_engines]",
+            "a2a-sdk[http-server]",
+        ],
     }
     if staging_bucket:
         config["staging_bucket"] = staging_bucket
