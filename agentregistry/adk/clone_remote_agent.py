@@ -27,7 +27,7 @@ import httpx
 # ("projects/{project_id}/locations/{location}/agents/AGENT_ID") format.
 def clone_remote_agent(
     agent_name: str = "projects/PROJECT_ID/locations/LOCATION/agents/AGENT_ID",
-    model: str = "gemini-2.5-flash",
+    model: str = "gemini-3.8-flash",
 ) -> tuple[LlmAgent, LlmAgent]:
     """Fetches a remote A2A agent once and clones it across orchestrators."""
     project_id = os.environ.get("GOOGLE_CLOUD_PROJECT")
