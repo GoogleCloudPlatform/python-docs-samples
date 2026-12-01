@@ -24,7 +24,7 @@ from google.adk.integrations.agent_registry import AgentRegistry
 def resolve_auth_bindings_3lo(
     mcp_server_name: str = "mcpServers/SERVER_ID",
     continue_uri: str = "https://REDIRECT_URI",
-    model: str = "gemini-2.5-flash",
+    model: str = "gemini-3.8-flash",
 ) -> LlmAgent:
     """Fetches an MCP toolset with 3-legged OAuth bindings and continue_uri."""
     project_id = os.environ.get("GOOGLE_CLOUD_PROJECT")

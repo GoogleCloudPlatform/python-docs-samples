@@ -46,7 +46,7 @@ def initialize_registry_client() -> AgentRegistry:
 def compose_multi_agent(
     agent_name: str = "agents/AGENT_ID",
     mcp_server_name: str = "mcpServers/SERVER_ID",
-    model: str = "gemini-2.5-flash",
+    model: str = "gemini-3.8-flash",
 ) -> LlmAgent:
     """Initializes AgentRegistry and composes an orchestrator LlmAgent."""
     registry = initialize_registry_client()

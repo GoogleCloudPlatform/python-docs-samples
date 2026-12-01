@@ -23,7 +23,7 @@ from google.adk.integrations.agent_registry import AgentRegistry
 
 def resolve_auth_bindings(
     mcp_server_name: str = "mcpServers/SERVER_ID",
-    model: str = "gemini-2.5-flash",
+    model: str = "gemini-3.8-flash",
 ) -> LlmAgent:
     """Fetches an authenticated MCP toolset with resolved auth provider bindings."""
     project_id = os.environ.get("GOOGLE_CLOUD_PROJECT")
