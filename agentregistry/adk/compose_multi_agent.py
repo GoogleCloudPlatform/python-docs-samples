@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+# [START agentregistry_adk_initialize_client]
 from collections.abc import Iterator
 import os
 
@@ -24,7 +25,6 @@ import httpx
 
 def initialize_registry_client() -> AgentRegistry:
     """Initializes the AgentRegistry client from environment variables."""
-    # [START agentregistry_adk_initialize_client]
     project_id = os.environ.get("GOOGLE_CLOUD_PROJECT")
     location = os.environ.get("GOOGLE_CLOUD_LOCATION", "global")
 
@@ -37,7 +37,7 @@ def initialize_registry_client() -> AgentRegistry:
         location=location,
     )
     return registry
-    # [END agentregistry_adk_initialize_client]
+# [END agentregistry_adk_initialize_client]
 
 
 # [START agentregistry_adk_compose_multi_agent]
