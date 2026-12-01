@@ -24,7 +24,6 @@ from . import conftest
 PROJECT_ID = "example-project-id"
 INSTANCE_ID = "example-instance"
 DATABASE_ID = "example-db"
-DATABASE_NAME = f"projects/{PROJECT_ID}/instances/{INSTANCE_ID}/databases/{DATABASE_ID}"
 SPANNER_CLIENT = "google.cloud.spanner.Client"
 
 
@@ -35,7 +34,6 @@ def test_find_k_nearest_neighbors_success(
     database = (
         mock_client_class.return_value.instance.return_value.database.return_value
     )
-    database.name = DATABASE_NAME
     snapshot = database.snapshot.return_value.__enter__.return_value
     snapshot.execute_sql.return_value = [
         (101, "Amateur Sandlot Baseball", 0.000512),
@@ -89,7 +87,6 @@ def test_find_k_nearest_neighbors_errors(
     assert out == ""
     assert err.startswith(expected_prefix)
     assert PROJECT_ID not in err
-    assert PROJECT_ID not in err
 
 
 @mock.patch(SPANNER_CLIENT)
@@ -101,7 +98,6 @@ def test_find_k_nearest_neighbors_cli_entrypoint(
     database = (
         mock_client_class.return_value.instance.return_value.database.return_value
     )
-    database.name = DATABASE_NAME
     snapshot = database.snapshot.return_value.__enter__.return_value
     snapshot.execute_sql.return_value = [(101, "Example Doc", 0.01)]
     monkeypatch.setattr(
