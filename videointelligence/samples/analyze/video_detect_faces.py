@@ -72,7 +72,7 @@ def detect_faces(local_file_path="path/to/your/video-file.mp4"):
             print("\tright : {}".format(box.right))
             print("\tbottom: {}".format(box.bottom))
 
-            # Attributes include glasses, headwear, smiling, direction of gaze
+            # Attributes include glasses, headwear, direction of gaze
             print("Attributes:")
             for attribute in timestamped_object.attributes:
                 print(
