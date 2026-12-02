@@ -13,8 +13,8 @@
 # limitations under the License.
 
 # Ignore flake8 for this file because setup_opentelemetry() must run above the
-# nested [START cloudrun_mcpserver] region tag (causing E402/I100/I201 on the
-# imports below), and inline `# noqa` comments would render in published docs.
+# nested `cloudrun_mcpserver` region tag (causing E402/I100/I201 on the imports
+# below), and inline `# noqa` comments would render in published docs.
 # flake8: noqa
 
 # [START cloudrun_mcpserver_otel]
