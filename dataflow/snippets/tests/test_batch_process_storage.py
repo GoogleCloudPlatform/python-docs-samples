@@ -1,64 +1,50 @@
-#  Copyright 2026 Google LLC
-#
-#  Licensed under the Apache License, Version 2.0 (the "License");
-#  you may not use this file except in compliance with the License.
-#  You may obtain a copy of the License at
-#
-#      http://www.apache.org/licenses/LICENSE-2.0
-#
-#  Unless required by applicable law or agreed to in writing, software
-#  distributed under the License is distributed on an "AS IS" BASIS,
-#  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-#  See the License for the specific language governing permissions and
-#  limitations under the License.
+   #  Copyright 2026 Google LLC
+   #
+   #  Licensed under the Apache License, Version 2.0 (the "License");
+   #  you may not use this file except in compliance with the License.
+   #  You may obtain a copy of the License at
+   #
+   #      http://www.apache.org/licenses/LICENSE-2.0
+   #
+   #  Unless required by applicable law or agreed to in writing, software
+   #  distributed under the License is distributed on an "AS IS" BASIS,
+   #  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   #  See the License for the specific language governing permissions and
+   #  limitations under the License.
+   from pathlib import Path
 
-from typing import Iterator
-import uuid
-
-from google.cloud import storage
-
-import pytest
-
-from ..batch_process_storage import run
-
-SALES_CSV = """order_id,product,amount
-1001,widget,19.99
-1002,gadget,5.49
-1003,widget,19.99
-1004,gizmo,42.00
-"""
-
-storage_client = storage.Client()
+   from ..batch_process_storage import parse_record, run
 
 
-@pytest.fixture(scope="function")
-def bucket_name() -> Iterator[str]:
-    bucket = storage_client.create_bucket(f"test-bucket-{uuid.uuid4()}")
-    try:
-        yield bucket.name
-    finally:
-        bucket.delete(force=True)
+   def test_parse_record() -> None:
+       assert parse_record("1001,widget,19.99") == ("widget", 19.99)
 
 
-def test_batch_process_storage(bucket_name: str) -> None:
-    bucket = storage_client.bucket(bucket_name)
-    bucket.blob("input/sales.csv").upload_from_string(SALES_CSV)
+   def test_run_sums_sales_per_product(tmp_path: Path) -> None:
+       input_dir = tmp_path / "input"
+       input_dir.mkdir()
+       (input_dir / "sales_1.csv").write_text(
+           "order_id,product,amount\n"
+           "1001,widget,19.99\n"
+           "1002,gadget,5.50\n"
+           "1003,widget,0.01\n"
+       )
+       (input_dir / "sales_2.csv").write_text(
+           "order_id,product,amount\n2001,gadget,4.50\n2002,gizmo,100\n"
+       )
+       output_dir = tmp_path / "output"
 
-    run(
-        [
-            f"--input=gs://{bucket_name}/input/*.csv",
-            f"--output=gs://{bucket_name}/output/sales",
-        ]
-    )
+       # No --runner flag, so Apache Beam uses the local DirectRunner.
+       run([f"--input={input_dir}/*.csv", f"--output={output_dir}/sales"])
 
-    # Ensure the pipeline wrote the aggregated results to Cloud Storage.
-    blobs = list(storage_client.list_blobs(bucket_name, prefix="output/"))
-    assert blobs
-    rows = []
-    for blob in blobs:
-        assert blob.name.startswith("output/sales-")
-        assert blob.name.endswith(".csv")
-        lines = blob.download_as_text().splitlines()
-        assert lines[0] == "product,total_sales"
-        rows.extend(lines[1:])
-    assert sorted(rows) == ["gadget,5.49", "gizmo,42.00", "widget,39.98"]
+       output_files = sorted(output_dir.glob("sales-*.csv"))
+       assert output_files
+
+       rows = []
+       for output_file in output_files:
+           header, *file_rows = output_file.read_text().splitlines()
+           assert header == "product,total_sales"
+           rows.extend(file_rows)
+
+       # The header row of each input file is skipped, not summed or emitted.
+       assert sorted(rows) == ["gadget,10.00", "gizmo,100.00", "widget,20.00"]
