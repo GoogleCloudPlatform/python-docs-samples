@@ -16,8 +16,10 @@
 
 # [START storage_generate_signed_url_v2]
 import datetime
+
 # [END storage_generate_signed_url_v2]
 import sys
+
 # [START storage_generate_signed_url_v2]
 
 from google.cloud import storage
@@ -25,6 +27,10 @@ from google.cloud import storage
 
 def generate_signed_url(bucket_name, blob_name):
     """Generates a v2 signed URL for downloading a blob.
+
+    Warning: V2 signed URLs do not include query parameters in the signature,
+    so query parameters can be added, removed, or altered after signing. Use
+    V4 signed URLs instead (see storage_generate_signed_url_v4.py).
 
     Note that this method requires a service account key file.
     """
@@ -35,7 +41,10 @@ def generate_signed_url(bucket_name, blob_name):
     bucket = storage_client.bucket(bucket_name)
     blob = bucket.blob(blob_name)
 
+    # Warning: V2 signed URLs do not include query parameters in the signature.
+    # Use V4 signed URLs instead (see storage_generate_signed_url_v4.py).
     url = blob.generate_signed_url(
+        version="v2",
         # This URL is valid for 1 hour
         expiration=datetime.timedelta(hours=1),
         # Allow GET requests using this URL.
