@@ -34,7 +34,7 @@ MR_KEYS = [
 ADMIN_CLIENT = "google.cloud.spanner_admin_database_v1.DatabaseAdminClient"
 
 
-@mock.patch(ADMIN_CLIENT)
+@mock.patch(ADMIN_CLIENT, autospec=True)
 def test_create_database_with_mr_cmek_success(
     mock_client_class: mock.MagicMock, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -72,7 +72,7 @@ def test_create_database_with_mr_cmek_success(
         ),
     ],
 )
-@mock.patch(ADMIN_CLIENT)
+@mock.patch(ADMIN_CLIENT, autospec=True)
 def test_create_database_with_mr_cmek_errors(
     mock_client_class: mock.MagicMock,
     capsys: pytest.CaptureFixture[str],
@@ -82,7 +82,12 @@ def test_create_database_with_mr_cmek_errors(
     mock_client_class.return_value.instance_path.return_value = (
         f"projects/{PROJECT_ID}/instances/{INSTANCE_ID}"
     )
-    mock_client_class.return_value.create_database.side_effect = error
+    if isinstance(error, TimeoutError):
+        mock_client_class.return_value.create_database.return_value.result.side_effect = (
+            error
+        )
+    else:
+        mock_client_class.return_value.create_database.side_effect = error
 
     create_database_with_mr_cmek.create_database_with_mr_cmek(
         PROJECT_ID, INSTANCE_ID, DATABASE_ID, MR_KEYS
@@ -93,7 +98,7 @@ def test_create_database_with_mr_cmek_errors(
     assert PROJECT_ID not in err
 
 
-@mock.patch(ADMIN_CLIENT)
+@mock.patch(ADMIN_CLIENT, autospec=True)
 def test_create_database_with_mr_cmek_cli_entrypoint(
     mock_client_class: mock.MagicMock,
     monkeypatch: pytest.MonkeyPatch,
@@ -129,6 +134,8 @@ def test_create_database_with_mr_cmek_cli_entrypoint(
     assert "Configured KMS Keys: 3" in capsys.readouterr().out
 
 
+# Live integration test: skipped unless RUN_INTEGRATION_TESTS=true is set along with
+# GOOGLE_CLOUD_PROJECT, SPANNER_MR_INSTANCE_ID, and SPANNER_MR_KMS_KEY_NAMES.
 @conftest.live_only
 def test_create_database_with_mr_cmek_live(capsys: pytest.CaptureFixture[str]) -> None:
     required = ("SPANNER_MR_INSTANCE_ID", "SPANNER_MR_KMS_KEY_NAMES")
