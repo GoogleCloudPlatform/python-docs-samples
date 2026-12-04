@@ -11,10 +11,10 @@ Python samples demonstrating GoogleSQL queries, partitioned [Spanner Data Boost]
    source env/bin/activate
    ```
 
-2. Install dependencies:
+2. Install the samples and their dependencies:
 
    ```sh
-   pip install -r requirements.txt
+   pip install -e .
    ```
 
 3. Set your Google Cloud project ID and run a sample:
