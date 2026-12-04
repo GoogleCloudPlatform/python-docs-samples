@@ -39,7 +39,7 @@ def _mock_base_config() -> spanner_admin_instance_v1.InstanceConfig:
     )
 
 
-@mock.patch(ADMIN_CLIENT)
+@mock.patch(ADMIN_CLIENT, autospec=True)
 def test_create_instance_config_success(
     mock_client_class: mock.MagicMock, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -76,7 +76,7 @@ def test_create_instance_config_success(
         ),
     ],
 )
-@mock.patch(ADMIN_CLIENT)
+@mock.patch(ADMIN_CLIENT, autospec=True)
 def test_create_instance_config_errors(
     mock_client_class: mock.MagicMock,
     capsys: pytest.CaptureFixture[str],
@@ -88,7 +88,10 @@ def test_create_instance_config_errors(
         lambda p, c: f"projects/{p}/instanceConfigs/{c}"
     )
     client.get_instance_config.return_value = _mock_base_config()
-    client.create_instance_config.side_effect = error
+    if isinstance(error, TimeoutError):
+        client.create_instance_config.return_value.result.side_effect = error
+    else:
+        client.create_instance_config.side_effect = error
 
     create_instance_config.create_instance_config(PROJECT_ID, CUSTOM_ID, BASE_ID)
 
@@ -97,7 +100,7 @@ def test_create_instance_config_errors(
     assert PROJECT_ID not in err
 
 
-@mock.patch(ADMIN_CLIENT)
+@mock.patch(ADMIN_CLIENT, autospec=True)
 def test_create_instance_config_without_optional_replicas(
     mock_client_class: mock.MagicMock, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -120,7 +123,7 @@ def test_create_instance_config_without_optional_replicas(
     assert PROJECT_ID not in err
 
 
-@mock.patch(ADMIN_CLIENT)
+@mock.patch(ADMIN_CLIENT, autospec=True)
 def test_create_instance_config_cli_entrypoint(
     mock_client_class: mock.MagicMock,
     monkeypatch: pytest.MonkeyPatch,
@@ -155,6 +158,8 @@ def test_create_instance_config_cli_entrypoint(
     assert "Replica Count: 2" in capsys.readouterr().out
 
 
+# Live integration test: skipped unless RUN_INTEGRATION_TESTS=true is set along with
+# GOOGLE_CLOUD_PROJECT.
 @conftest.live_only
 def test_create_instance_config_live(capsys: pytest.CaptureFixture[str]) -> None:
     admin = spanner_admin_instance_v1.InstanceAdminClient()
