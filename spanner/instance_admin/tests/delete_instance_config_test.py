@@ -29,7 +29,7 @@ CUSTOM_ID = "custom-example-nam11"
 ADMIN_CLIENT = "google.cloud.spanner_admin_instance_v1.InstanceAdminClient"
 
 
-@mock.patch(ADMIN_CLIENT)
+@mock.patch(ADMIN_CLIENT, autospec=True)
 def test_delete_instance_config_success(
     mock_client_class: mock.MagicMock, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -60,7 +60,7 @@ def test_delete_instance_config_success(
         ),
     ],
 )
-@mock.patch(ADMIN_CLIENT)
+@mock.patch(ADMIN_CLIENT, autospec=True)
 def test_delete_instance_config_errors(
     mock_client_class: mock.MagicMock,
     capsys: pytest.CaptureFixture[str],
@@ -76,7 +76,7 @@ def test_delete_instance_config_errors(
     assert PROJECT_ID not in err
 
 
-@mock.patch(ADMIN_CLIENT)
+@mock.patch(ADMIN_CLIENT, autospec=True)
 def test_delete_instance_config_cli_entrypoint(
     mock_client_class: mock.MagicMock,
     monkeypatch: pytest.MonkeyPatch,
@@ -100,6 +100,8 @@ def test_delete_instance_config_cli_entrypoint(
     assert f"Deleted Config: {CUSTOM_ID}" in capsys.readouterr().out
 
 
+# Live integration test: skipped unless RUN_INTEGRATION_TESTS=true is set along with
+# GOOGLE_CLOUD_PROJECT.
 @conftest.live_only
 def test_delete_instance_config_live(capsys: pytest.CaptureFixture[str]) -> None:
     admin = spanner_admin_instance_v1.InstanceAdminClient()
