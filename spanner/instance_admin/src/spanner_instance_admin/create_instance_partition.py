@@ -45,9 +45,7 @@ def create_instance_partition(
 
     try:
         operation = client.create_instance_partition(request=request)
-        print(
-            f"Waiting for instance partition '{instance_partition_id}' " f"creation..."
-        )
+        print(f"Waiting for instance partition '{instance_partition_id}' creation...")
         created = operation.result(timeout=300)
     except exceptions.AlreadyExists as err:
         print(
