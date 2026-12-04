@@ -31,7 +31,7 @@ DB_ROLE = "new_parent"
 ADMIN_CLIENT = "google.cloud.spanner_admin_database_v1.DatabaseAdminClient"
 
 
-@mock.patch(ADMIN_CLIENT)
+@mock.patch(ADMIN_CLIENT, autospec=True)
 def test_enable_fine_grained_access_success(
     mock_client_class: mock.MagicMock, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -67,7 +67,7 @@ def test_enable_fine_grained_access_success(
         ),
     ],
 )
-@mock.patch(ADMIN_CLIENT)
+@mock.patch(ADMIN_CLIENT, autospec=True)
 def test_enable_fine_grained_access_errors(
     mock_client_class: mock.MagicMock,
     capsys: pytest.CaptureFixture[str],
@@ -89,7 +89,7 @@ def test_enable_fine_grained_access_errors(
     assert PROJECT_ID not in err
 
 
-@mock.patch(ADMIN_CLIENT)
+@mock.patch(ADMIN_CLIENT, autospec=True)
 def test_enable_fine_grained_access_cli_entrypoint(
     mock_client_class: mock.MagicMock,
     monkeypatch: pytest.MonkeyPatch,
@@ -124,6 +124,9 @@ def test_enable_fine_grained_access_cli_entrypoint(
     assert "Policy Version: 3" in capsys.readouterr().out
 
 
+# Live integration test: skipped unless RUN_INTEGRATION_TESTS=true is set along with
+# GOOGLE_CLOUD_PROJECT, SPANNER_INSTANCE_ID, SPANNER_DATABASE_ID, and
+# SPANNER_FGAC_IAM_MEMBER.
 @conftest.live_only
 def test_enable_fine_grained_access_live(capsys: pytest.CaptureFixture[str]) -> None:
     required = ("SPANNER_FGAC_IAM_MEMBER",)
