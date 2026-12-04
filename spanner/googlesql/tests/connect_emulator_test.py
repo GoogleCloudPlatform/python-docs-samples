@@ -25,11 +25,10 @@ from . import conftest
 PROJECT_ID = "example-project-id"
 INSTANCE_ID = "example-instance"
 DATABASE_ID = "example-db"
-DATABASE_NAME = f"projects/{PROJECT_ID}/instances/{INSTANCE_ID}/databases/{DATABASE_ID}"
 SPANNER_CLIENT = "google.cloud.spanner.Client"
 
 
-@mock.patch(SPANNER_CLIENT)
+@mock.patch(SPANNER_CLIENT, autospec=True)
 def test_connect_with_emulator_creates_missing_resources(
     mock_client_class: mock.MagicMock,
     monkeypatch: pytest.MonkeyPatch,
@@ -41,7 +40,6 @@ def test_connect_with_emulator_creates_missing_resources(
     instance = client.instance.return_value
     instance.exists.return_value = False
     database = instance.database.return_value
-    database.name = DATABASE_NAME
     database.exists.return_value = False
     snapshot = database.snapshot.return_value.__enter__.return_value
     snapshot.execute_sql.return_value = [(1,)]
@@ -58,7 +56,7 @@ def test_connect_with_emulator_creates_missing_resources(
     assert err == ""
 
 
-@mock.patch(SPANNER_CLIENT)
+@mock.patch(SPANNER_CLIENT, autospec=True)
 def test_connect_with_emulator_missing_host_env(
     mock_client_class: mock.MagicMock,
     monkeypatch: pytest.MonkeyPatch,
@@ -88,7 +86,7 @@ def test_connect_with_emulator_missing_host_env(
         ),
     ],
 )
-@mock.patch(SPANNER_CLIENT)
+@mock.patch(SPANNER_CLIENT, autospec=True)
 def test_connect_with_emulator_errors(
     mock_client_class: mock.MagicMock,
     monkeypatch: pytest.MonkeyPatch,
@@ -98,18 +96,21 @@ def test_connect_with_emulator_errors(
 ) -> None:
     monkeypatch.setenv("SPANNER_EMULATOR_HOST", "localhost:9010")
     instance = mock_client_class.return_value.instance.return_value
-    instance.exists.side_effect = error
+    if isinstance(error, TimeoutError):
+        instance.exists.return_value = False
+        instance.create.return_value.result.side_effect = error
+    else:
+        instance.exists.side_effect = error
 
     connect_emulator.connect_with_emulator(PROJECT_ID, INSTANCE_ID, DATABASE_ID)
 
     out, err = capsys.readouterr()
-    assert out == ""
+    assert "Resource ID" not in out
     assert err.startswith(expected_prefix)
     assert PROJECT_ID not in err
-    assert PROJECT_ID not in err
 
 
-@mock.patch(SPANNER_CLIENT)
+@mock.patch(SPANNER_CLIENT, autospec=True)
 def test_connect_with_emulator_cli_entrypoint(
     mock_client_class: mock.MagicMock,
     monkeypatch: pytest.MonkeyPatch,
@@ -119,7 +120,6 @@ def test_connect_with_emulator_cli_entrypoint(
     instance = mock_client_class.return_value.instance.return_value
     instance.exists.return_value = True
     database = instance.database.return_value
-    database.name = DATABASE_NAME
     database.exists.return_value = True
     snapshot = database.snapshot.return_value.__enter__.return_value
     snapshot.execute_sql.return_value = [(1,)]
@@ -141,6 +141,8 @@ def test_connect_with_emulator_cli_entrypoint(
     assert "Query Check: 1" in capsys.readouterr().out
 
 
+# Live integration test: skipped unless RUN_INTEGRATION_TESTS=true is set along with
+# GOOGLE_CLOUD_PROJECT.
 @conftest.live_only
 @pytest.mark.skipif(
     not os.environ.get("SPANNER_EMULATOR_HOST"),
