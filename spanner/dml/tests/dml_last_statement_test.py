@@ -25,18 +25,16 @@ from . import conftest
 PROJECT_ID = "example-project-id"
 INSTANCE_ID = "example-instance"
 DATABASE_ID = "example-db"
-DATABASE_NAME = f"projects/{PROJECT_ID}/instances/{INSTANCE_ID}/databases/{DATABASE_ID}"
 SPANNER_CLIENT = "google.cloud.spanner.Client"
 
 
-@mock.patch(SPANNER_CLIENT)
+@mock.patch(SPANNER_CLIENT, autospec=True)
 def test_update_dml_last_statement_success(
     mock_client_class: mock.MagicMock, capsys: pytest.CaptureFixture[str]
 ) -> None:
     database = (
         mock_client_class.return_value.instance.return_value.database.return_value
     )
-    database.name = DATABASE_NAME
     transaction = mock.MagicMock()
     transaction.execute_update.return_value = 1
     database.run_in_transaction.side_effect = lambda fn: fn(transaction)
@@ -64,7 +62,7 @@ def test_update_dml_last_statement_success(
         ),
     ],
 )
-@mock.patch(SPANNER_CLIENT)
+@mock.patch(SPANNER_CLIENT, autospec=True)
 def test_update_dml_last_statement_errors(
     mock_client_class: mock.MagicMock,
     capsys: pytest.CaptureFixture[str],
@@ -82,11 +80,9 @@ def test_update_dml_last_statement_errors(
     assert out == ""
     assert err.startswith(expected_prefix)
     assert PROJECT_ID not in err
-    assert PROJECT_ID not in err
-    assert PROJECT_ID not in err
 
 
-@mock.patch(SPANNER_CLIENT)
+@mock.patch(SPANNER_CLIENT, autospec=True)
 def test_update_dml_last_statement_cli_entrypoint(
     mock_client_class: mock.MagicMock,
     monkeypatch: pytest.MonkeyPatch,
@@ -95,7 +91,6 @@ def test_update_dml_last_statement_cli_entrypoint(
     database = (
         mock_client_class.return_value.instance.return_value.database.return_value
     )
-    database.name = DATABASE_NAME
     transaction = mock.MagicMock()
     transaction.execute_update.return_value = 1
     database.run_in_transaction.side_effect = lambda fn: fn(transaction)
@@ -117,6 +112,8 @@ def test_update_dml_last_statement_cli_entrypoint(
     assert "Updated Rows: 1" in capsys.readouterr().out
 
 
+# Live integration test: skipped unless RUN_INTEGRATION_TESTS=true is set along with
+# GOOGLE_CLOUD_PROJECT, SPANNER_INSTANCE_ID, and SPANNER_DATABASE_ID.
 @conftest.live_only
 def test_update_dml_last_statement_live(capsys: pytest.CaptureFixture[str]) -> None:
     client = spanner.Client(project=conftest.LIVE_PROJECT_ID)

@@ -11,10 +11,10 @@ Python samples demonstrating GoogleSQL DML statements, DML `THEN RETURN` queries
    source env/bin/activate
    ```
 
-2. Install dependencies:
+2. Install the samples and their dependencies:
 
    ```sh
-   pip install -r requirements.txt
+   pip install -e .
    ```
 
 ## Running Tests
