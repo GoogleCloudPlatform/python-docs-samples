@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+import os
 import runpy
 from unittest import mock
 import uuid
@@ -30,7 +31,7 @@ DATABASE_ID = "example-db"
 ADMIN_CLIENT = "google.cloud.spanner_admin_database_v1.DatabaseAdminClient"
 
 
-@mock.patch(ADMIN_CLIENT)
+@mock.patch(ADMIN_CLIENT, autospec=True)
 def test_list_backup_schedules_success(
     mock_client_class: mock.MagicMock, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -63,7 +64,7 @@ def test_list_backup_schedules_success(
         ),
     ],
 )
-@mock.patch(ADMIN_CLIENT)
+@mock.patch(ADMIN_CLIENT, autospec=True)
 def test_list_backup_schedules_errors(
     mock_client_class: mock.MagicMock,
     capsys: pytest.CaptureFixture[str],
@@ -83,7 +84,7 @@ def test_list_backup_schedules_errors(
     assert PROJECT_ID not in err
 
 
-@mock.patch(ADMIN_CLIENT)
+@mock.patch(ADMIN_CLIENT, autospec=True)
 def test_list_backup_schedules_cli_entrypoint(
     mock_client_class: mock.MagicMock,
     monkeypatch: pytest.MonkeyPatch,
@@ -112,8 +113,14 @@ def test_list_backup_schedules_cli_entrypoint(
     assert "Schedule Count: 0" in capsys.readouterr().out
 
 
+# Live integration test: skipped unless RUN_INTEGRATION_TESTS=true is set along with
+# GOOGLE_CLOUD_PROJECT, SPANNER_INSTANCE_ID, and SPANNER_DATABASE_ID.
 @conftest.live_only
 def test_list_backup_schedules_live(capsys: pytest.CaptureFixture[str]) -> None:
+    required = ("SPANNER_DATABASE_ID",)
+    missing = [name for name in required if not os.environ.get(name)]
+    if missing:
+        pytest.skip(f"Set {', '.join(missing)} to run this live test.")
     admin = spanner_admin_database_v1.DatabaseAdminClient()
     sid = f"example-lsc-{uuid.uuid4().hex[:6]}"
     spath = admin.backup_schedule_path(

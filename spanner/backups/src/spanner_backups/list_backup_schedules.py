@@ -50,7 +50,7 @@ def list_backup_schedules(project_id: str, instance_id: str, database_id: str) -
         print(f"Schedule Count: {len(schedules)}")
         for sched in schedules:
             sched_id = sched.name.split("/")[-1]
-            print(f"Schedule ID: {sched_id}, " f"Cron: {sched.spec.cron_spec.text}")
+            print(f"Schedule ID: {sched_id}, Cron: {sched.spec.cron_spec.text}")
 
 
 # [END spanner_list_backup_schedules]
