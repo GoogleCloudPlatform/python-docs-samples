@@ -26,7 +26,6 @@ from . import conftest
 PROJECT_ID = "example-project-id"
 INSTANCE_ID = "example-instance"
 DATABASE_ID = "example-db"
-DATABASE_NAME = f"projects/{PROJECT_ID}/instances/{INSTANCE_ID}/databases/{DATABASE_ID}"
 SPANNER_CLIENT = "google.cloud.spanner.Client"
 CT_EXPORTER = (
     "spanner_observability.opentelemetry_traces_cloudtrace.CloudTraceSpanExporter"
@@ -34,8 +33,8 @@ CT_EXPORTER = (
 CT_EXPORTER_SRC = "opentelemetry.exporter.cloud_trace.CloudTraceSpanExporter"
 
 
-@mock.patch(CT_EXPORTER)
-@mock.patch(SPANNER_CLIENT)
+@mock.patch(CT_EXPORTER, autospec=True)
+@mock.patch(SPANNER_CLIENT, autospec=True)
 def test_configure_cloud_trace_tracing_success(
     mock_client_class: mock.MagicMock,
     mock_exporter_class: mock.MagicMock,
@@ -45,7 +44,6 @@ def test_configure_cloud_trace_tracing_success(
     database = (
         mock_client_class.return_value.instance.return_value.database.return_value
     )
-    database.name = DATABASE_NAME
     snapshot = database.snapshot.return_value.__enter__.return_value
     snapshot.execute_sql.return_value = [(1,)]
 
@@ -74,8 +72,8 @@ def test_configure_cloud_trace_tracing_success(
         ),
     ],
 )
-@mock.patch(CT_EXPORTER)
-@mock.patch(SPANNER_CLIENT)
+@mock.patch(CT_EXPORTER, autospec=True)
+@mock.patch(SPANNER_CLIENT, autospec=True)
 def test_configure_cloud_trace_tracing_errors(
     mock_client_class: mock.MagicMock,
     mock_exporter_class: mock.MagicMock,
@@ -100,8 +98,8 @@ def test_configure_cloud_trace_tracing_errors(
     assert PROJECT_ID not in err
 
 
-@mock.patch(CT_EXPORTER_SRC)
-@mock.patch(SPANNER_CLIENT)
+@mock.patch(CT_EXPORTER_SRC, autospec=True)
+@mock.patch(SPANNER_CLIENT, autospec=True)
 def test_configure_cloud_trace_tracing_cli_entrypoint(
     mock_client_class: mock.MagicMock,
     mock_exporter_class: mock.MagicMock,
@@ -112,7 +110,6 @@ def test_configure_cloud_trace_tracing_cli_entrypoint(
     database = (
         mock_client_class.return_value.instance.return_value.database.return_value
     )
-    database.name = DATABASE_NAME
     snapshot = database.snapshot.return_value.__enter__.return_value
     snapshot.execute_sql.return_value = [(1,)]
     monkeypatch.setattr(
@@ -135,6 +132,8 @@ def test_configure_cloud_trace_tracing_cli_entrypoint(
     assert "Check Result: 1" in capsys.readouterr().out
 
 
+# Live integration test: skipped unless RUN_INTEGRATION_TESTS=true is set along with
+# GOOGLE_CLOUD_PROJECT, SPANNER_INSTANCE_ID, and SPANNER_DATABASE_ID.
 @conftest.live_only
 def test_configure_cloud_trace_tracing_live(
     capsys: pytest.CaptureFixture[str],
