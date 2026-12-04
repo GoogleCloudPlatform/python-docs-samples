@@ -43,7 +43,7 @@ def _setup_admin(mock_client_class: mock.MagicMock) -> None:
     client.create_backup.return_value.result.return_value = bkp
 
 
-@mock.patch(ADMIN_CLIENT)
+@mock.patch(ADMIN_CLIENT, autospec=True)
 def test_create_backup_with_encryption_key_success(
     mock_client_class: mock.MagicMock, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -75,7 +75,7 @@ def test_create_backup_with_encryption_key_success(
         ),
     ],
 )
-@mock.patch(ADMIN_CLIENT)
+@mock.patch(ADMIN_CLIENT, autospec=True)
 def test_create_backup_with_encryption_key_errors(
     mock_client_class: mock.MagicMock,
     capsys: pytest.CaptureFixture[str],
@@ -83,7 +83,12 @@ def test_create_backup_with_encryption_key_errors(
     expected_prefix: str,
 ) -> None:
     _setup_admin(mock_client_class)
-    mock_client_class.return_value.create_backup.side_effect = error
+    if isinstance(error, TimeoutError):
+        mock_client_class.return_value.create_backup.return_value.result.side_effect = (
+            error
+        )
+    else:
+        mock_client_class.return_value.create_backup.side_effect = error
 
     create_backup_with_encryption_key.create_backup_with_encryption_key(
         PROJECT_ID, INSTANCE_ID, DATABASE_ID, BACKUP_ID, KMS_KEY
@@ -94,7 +99,7 @@ def test_create_backup_with_encryption_key_errors(
     assert PROJECT_ID not in err
 
 
-@mock.patch(ADMIN_CLIENT)
+@mock.patch(ADMIN_CLIENT, autospec=True)
 def test_create_backup_with_encryption_key_cli_entrypoint(
     mock_client_class: mock.MagicMock,
     monkeypatch: pytest.MonkeyPatch,
@@ -125,11 +130,14 @@ def test_create_backup_with_encryption_key_cli_entrypoint(
     assert "Encryption Type: CUSTOMER_MANAGED_ENCRYPTION" in capsys.readouterr().out
 
 
+# Live integration test: skipped unless RUN_INTEGRATION_TESTS=true is set along with
+# GOOGLE_CLOUD_PROJECT, SPANNER_INSTANCE_ID, SPANNER_DATABASE_ID, and
+# SPANNER_KMS_KEY_NAME.
 @conftest.live_only
 def test_create_backup_with_encryption_key_live(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    required = ("SPANNER_KMS_KEY_NAME",)
+    required = ("SPANNER_DATABASE_ID", "SPANNER_KMS_KEY_NAME")
     missing = [name for name in required if not os.environ.get(name)]
     if missing:
         pytest.skip(f"Set {', '.join(missing)} to run this live test.")
