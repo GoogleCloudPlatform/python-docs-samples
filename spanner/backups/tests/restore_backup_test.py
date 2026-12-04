@@ -44,7 +44,7 @@ def _setup_admin(mock_client_class: mock.MagicMock) -> None:
     client.restore_database.return_value.result.return_value = db_pb
 
 
-@mock.patch(ADMIN_CLIENT)
+@mock.patch(ADMIN_CLIENT, autospec=True)
 def test_restore_backup_success(
     mock_client_class: mock.MagicMock, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -74,7 +74,7 @@ def test_restore_backup_success(
         ),
     ],
 )
-@mock.patch(ADMIN_CLIENT)
+@mock.patch(ADMIN_CLIENT, autospec=True)
 def test_restore_backup_errors(
     mock_client_class: mock.MagicMock,
     capsys: pytest.CaptureFixture[str],
@@ -82,7 +82,12 @@ def test_restore_backup_errors(
     expected_prefix: str,
 ) -> None:
     _setup_admin(mock_client_class)
-    mock_client_class.return_value.restore_database.side_effect = error
+    if isinstance(error, TimeoutError):
+        mock_client_class.return_value.restore_database.return_value.result.side_effect = (
+            error
+        )
+    else:
+        mock_client_class.return_value.restore_database.side_effect = error
 
     restore_backup.restore_backup(PROJECT_ID, INSTANCE_ID, NEW_DB_ID, BACKUP_ID)
 
@@ -91,7 +96,7 @@ def test_restore_backup_errors(
     assert PROJECT_ID not in err
 
 
-@mock.patch(ADMIN_CLIENT)
+@mock.patch(ADMIN_CLIENT, autospec=True)
 def test_restore_backup_cli_entrypoint(
     mock_client_class: mock.MagicMock,
     monkeypatch: pytest.MonkeyPatch,
@@ -118,6 +123,8 @@ def test_restore_backup_cli_entrypoint(
     assert "Source Database ID: example-db" in capsys.readouterr().out
 
 
+# Live integration test: skipped unless RUN_INTEGRATION_TESTS=true is set along with
+# GOOGLE_CLOUD_PROJECT, SPANNER_INSTANCE_ID, and SPANNER_BACKUP_ID.
 @conftest.live_only
 def test_restore_backup_live(capsys: pytest.CaptureFixture[str]) -> None:
     required = ("SPANNER_BACKUP_ID",)
