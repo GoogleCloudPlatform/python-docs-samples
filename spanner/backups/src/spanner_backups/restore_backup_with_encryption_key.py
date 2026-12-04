@@ -54,9 +54,7 @@ def restore_backup_with_encryption_key(
 
     try:
         operation = client.restore_database(request=request)
-        print(
-            f"Waiting for CMEK restore of '{backup_id}' to " f"'{new_database_id}'..."
-        )
+        print(f"Waiting for CMEK restore of '{backup_id}' to '{new_database_id}'...")
         restored = operation.result(timeout=1600)
     except exceptions.AlreadyExists as err:
         print(
