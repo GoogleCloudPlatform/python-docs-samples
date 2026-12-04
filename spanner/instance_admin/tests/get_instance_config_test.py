@@ -26,7 +26,7 @@ CONFIG_ID = "nam3"
 ADMIN_CLIENT = "google.cloud.spanner_admin_instance_v1.InstanceAdminClient"
 
 
-@mock.patch(ADMIN_CLIENT)
+@mock.patch(ADMIN_CLIENT, autospec=True)
 def test_get_instance_config_success(
     mock_client_class: mock.MagicMock, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -57,7 +57,7 @@ def test_get_instance_config_success(
         ),
     ],
 )
-@mock.patch(ADMIN_CLIENT)
+@mock.patch(ADMIN_CLIENT, autospec=True)
 def test_get_instance_config_errors(
     mock_client_class: mock.MagicMock,
     capsys: pytest.CaptureFixture[str],
@@ -73,7 +73,7 @@ def test_get_instance_config_errors(
     assert PROJECT_ID not in err
 
 
-@mock.patch(ADMIN_CLIENT)
+@mock.patch(ADMIN_CLIENT, autospec=True)
 def test_get_instance_config_cli_entrypoint(
     mock_client_class: mock.MagicMock,
     monkeypatch: pytest.MonkeyPatch,
@@ -97,6 +97,8 @@ def test_get_instance_config_cli_entrypoint(
     assert "Resource ID: nam3" in capsys.readouterr().out
 
 
+# Live integration test: skipped unless RUN_INTEGRATION_TESTS=true is set along with
+# GOOGLE_CLOUD_PROJECT.
 @conftest.live_only
 def test_get_instance_config_live(capsys: pytest.CaptureFixture[str]) -> None:
     get_instance_config.get_instance_config(conftest.LIVE_PROJECT_ID, "nam3")
