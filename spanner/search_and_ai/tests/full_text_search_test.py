@@ -24,18 +24,16 @@ from . import conftest
 PROJECT_ID = "example-project-id"
 INSTANCE_ID = "example-instance"
 DATABASE_ID = "example-db"
-DATABASE_NAME = f"projects/{PROJECT_ID}/instances/{INSTANCE_ID}/databases/{DATABASE_ID}"
 SPANNER_CLIENT = "google.cloud.spanner.Client"
 
 
-@mock.patch(SPANNER_CLIENT)
+@mock.patch(SPANNER_CLIENT, autospec=True)
 def test_run_full_text_search_success(
     mock_client_class: mock.MagicMock, capsys: pytest.CaptureFixture[str]
 ) -> None:
     database = (
         mock_client_class.return_value.instance.return_value.database.return_value
     )
-    database.name = DATABASE_NAME
     snapshot = database.snapshot.return_value.__enter__.return_value
     snapshot.execute_sql.return_value = [
         (1, "Ultralight Alpine Tent", 1.852000),
@@ -68,7 +66,7 @@ def test_run_full_text_search_success(
         ),
     ],
 )
-@mock.patch(SPANNER_CLIENT)
+@mock.patch(SPANNER_CLIENT, autospec=True)
 def test_run_full_text_search_errors(
     mock_client_class: mock.MagicMock,
     capsys: pytest.CaptureFixture[str],
@@ -87,10 +85,9 @@ def test_run_full_text_search_errors(
     assert out == ""
     assert err.startswith(expected_prefix)
     assert PROJECT_ID not in err
-    assert PROJECT_ID not in err
 
 
-@mock.patch(SPANNER_CLIENT)
+@mock.patch(SPANNER_CLIENT, autospec=True)
 def test_run_full_text_search_cli_entrypoint(
     mock_client_class: mock.MagicMock,
     monkeypatch: pytest.MonkeyPatch,
@@ -99,7 +96,6 @@ def test_run_full_text_search_cli_entrypoint(
     database = (
         mock_client_class.return_value.instance.return_value.database.return_value
     )
-    database.name = DATABASE_NAME
     snapshot = database.snapshot.return_value.__enter__.return_value
     snapshot.execute_sql.return_value = [(1, "Ultralight Alpine Tent", 1.85)]
     monkeypatch.setattr(
@@ -120,6 +116,8 @@ def test_run_full_text_search_cli_entrypoint(
     assert "Title: Ultralight Alpine Tent" in capsys.readouterr().out
 
 
+# Live integration test: skipped unless RUN_INTEGRATION_TESTS=true is set along with
+# GOOGLE_CLOUD_PROJECT, SPANNER_INSTANCE_ID, and SPANNER_DATABASE_ID.
 @conftest.live_only
 def test_run_full_text_search_live(
     capsys: pytest.CaptureFixture[str],
