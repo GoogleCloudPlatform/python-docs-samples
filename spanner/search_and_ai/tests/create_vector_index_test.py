@@ -29,7 +29,7 @@ DATABASE_PATH = f"projects/{PROJECT_ID}/instances/{INSTANCE_ID}/databases/{DATAB
 ADMIN_CLIENT = "google.cloud.spanner_admin_database_v1.DatabaseAdminClient"
 
 
-@mock.patch(ADMIN_CLIENT)
+@mock.patch(ADMIN_CLIENT, autospec=True)
 def test_create_vector_index_success(
     mock_client_class: mock.MagicMock, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -66,7 +66,7 @@ def test_create_vector_index_success(
         ),
     ],
 )
-@mock.patch(ADMIN_CLIENT)
+@mock.patch(ADMIN_CLIENT, autospec=True)
 def test_create_vector_index_errors(
     mock_client_class: mock.MagicMock,
     capsys: pytest.CaptureFixture[str],
@@ -75,17 +75,19 @@ def test_create_vector_index_errors(
 ) -> None:
     client = mock_client_class.return_value
     client.database_path.return_value = DATABASE_PATH
-    client.update_database_ddl.side_effect = error
+    if isinstance(error, TimeoutError):
+        client.update_database_ddl.return_value.result.side_effect = error
+    else:
+        client.update_database_ddl.side_effect = error
 
     create_vector_index.create_vector_index(PROJECT_ID, INSTANCE_ID, DATABASE_ID)
 
     _out, err = capsys.readouterr()
     assert err.startswith(expected_prefix)
     assert PROJECT_ID not in err
-    assert PROJECT_ID not in err
 
 
-@mock.patch(ADMIN_CLIENT)
+@mock.patch(ADMIN_CLIENT, autospec=True)
 def test_create_vector_index_cli_entrypoint(
     mock_client_class: mock.MagicMock,
     monkeypatch: pytest.MonkeyPatch,
@@ -110,6 +112,8 @@ def test_create_vector_index_cli_entrypoint(
     assert "Index Name: DocEmbeddingIndex" in capsys.readouterr().out
 
 
+# Live integration test: skipped unless RUN_INTEGRATION_TESTS=true is set along with
+# GOOGLE_CLOUD_PROJECT, SPANNER_INSTANCE_ID, and SPANNER_DATABASE_ID.
 @conftest.live_only
 def test_create_vector_index_live(
     capsys: pytest.CaptureFixture[str],
