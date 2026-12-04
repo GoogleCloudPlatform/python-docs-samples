@@ -28,7 +28,7 @@ INSTANCE_ID = "example-no-sched-instance"
 ADMIN_CLIENT = "google.cloud.spanner_admin_instance_v1.InstanceAdminClient"
 
 
-@mock.patch(ADMIN_CLIENT)
+@mock.patch(ADMIN_CLIENT, autospec=True)
 def test_create_instance_without_default_backup_schedule_success(
     mock_client_class: mock.MagicMock, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -65,7 +65,7 @@ def test_create_instance_without_default_backup_schedule_success(
         ),
     ],
 )
-@mock.patch(ADMIN_CLIENT)
+@mock.patch(ADMIN_CLIENT, autospec=True)
 def test_create_instance_without_default_backup_schedule_errors(
     mock_client_class: mock.MagicMock,
     capsys: pytest.CaptureFixture[str],
@@ -76,7 +76,10 @@ def test_create_instance_without_default_backup_schedule_errors(
     client.instance_config_path.return_value = (
         f"projects/{PROJECT_ID}/instanceConfigs/regional-us-central1"
     )
-    client.create_instance.side_effect = error
+    if isinstance(error, TimeoutError):
+        client.create_instance.return_value.result.side_effect = error
+    else:
+        client.create_instance.side_effect = error
 
     create_instance_without_default_backup_schedule.create_instance_without_default_backup_schedule(
         PROJECT_ID, INSTANCE_ID
@@ -87,7 +90,7 @@ def test_create_instance_without_default_backup_schedule_errors(
     assert PROJECT_ID not in err
 
 
-@mock.patch(ADMIN_CLIENT)
+@mock.patch(ADMIN_CLIENT, autospec=True)
 def test_create_instance_without_default_backup_schedule_cli_entrypoint(
     mock_client_class: mock.MagicMock,
     monkeypatch: pytest.MonkeyPatch,
@@ -119,6 +122,8 @@ def test_create_instance_without_default_backup_schedule_cli_entrypoint(
     assert "Default Backup Schedule Type: NONE" in capsys.readouterr().out
 
 
+# Live integration test: skipped unless RUN_INTEGRATION_TESTS=true is set along with
+# GOOGLE_CLOUD_PROJECT.
 @conftest.live_only
 def test_create_instance_without_default_backup_schedule_live(
     capsys: pytest.CaptureFixture[str],
