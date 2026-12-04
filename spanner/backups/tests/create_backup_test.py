@@ -13,6 +13,7 @@
 # limitations under the License.
 
 import datetime
+import os
 import runpy
 from unittest import mock
 import uuid
@@ -51,8 +52,8 @@ def _setup_mocks(
     admin.create_backup.return_value.result.return_value = bkp
 
 
-@mock.patch(SPANNER_CLIENT)
-@mock.patch(ADMIN_CLIENT)
+@mock.patch(SPANNER_CLIENT, autospec=True)
+@mock.patch(ADMIN_CLIENT, autospec=True)
 def test_create_backup_success(
     mock_admin_class: mock.MagicMock,
     mock_client_class: mock.MagicMock,
@@ -84,8 +85,8 @@ def test_create_backup_success(
         ),
     ],
 )
-@mock.patch(SPANNER_CLIENT)
-@mock.patch(ADMIN_CLIENT)
+@mock.patch(SPANNER_CLIENT, autospec=True)
+@mock.patch(ADMIN_CLIENT, autospec=True)
 def test_create_backup_errors(
     mock_admin_class: mock.MagicMock,
     mock_client_class: mock.MagicMock,
@@ -94,7 +95,12 @@ def test_create_backup_errors(
     expected_prefix: str,
 ) -> None:
     _setup_mocks(mock_admin_class, mock_client_class)
-    mock_admin_class.return_value.create_backup.side_effect = error
+    if isinstance(error, TimeoutError):
+        mock_admin_class.return_value.create_backup.return_value.result.side_effect = (
+            error
+        )
+    else:
+        mock_admin_class.return_value.create_backup.side_effect = error
 
     create_backup.create_backup(PROJECT_ID, INSTANCE_ID, DATABASE_ID, BACKUP_ID)
 
@@ -103,8 +109,8 @@ def test_create_backup_errors(
     assert PROJECT_ID not in err
 
 
-@mock.patch(SPANNER_CLIENT)
-@mock.patch(ADMIN_CLIENT)
+@mock.patch(SPANNER_CLIENT, autospec=True)
+@mock.patch(ADMIN_CLIENT, autospec=True)
 def test_create_backup_cli_entrypoint(
     mock_admin_class: mock.MagicMock,
     mock_client_class: mock.MagicMock,
@@ -132,8 +138,14 @@ def test_create_backup_cli_entrypoint(
     assert "Backup State: READY" in capsys.readouterr().out
 
 
+# Live integration test: skipped unless RUN_INTEGRATION_TESTS=true is set along with
+# GOOGLE_CLOUD_PROJECT, SPANNER_INSTANCE_ID, and SPANNER_DATABASE_ID.
 @conftest.live_only
 def test_create_backup_live(capsys: pytest.CaptureFixture[str]) -> None:
+    required = ("SPANNER_DATABASE_ID",)
+    missing = [name for name in required if not os.environ.get(name)]
+    if missing:
+        pytest.skip(f"Set {', '.join(missing)} to run this live test.")
     admin = spanner_admin_database_v1.DatabaseAdminClient()
     bkp_id = f"example-bkp-{uuid.uuid4().hex[:6]}"
     bkp_path = admin.backup_path(
