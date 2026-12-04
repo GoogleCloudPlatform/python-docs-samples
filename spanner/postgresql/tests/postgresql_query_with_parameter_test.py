@@ -28,7 +28,7 @@ DATABASE_ID = "example-pg-db"
 SPANNER_CLIENT = "google.cloud.spanner.Client"
 
 
-@mock.patch(SPANNER_CLIENT)
+@mock.patch(SPANNER_CLIENT, autospec=True)
 def test_query_postgresql_with_parameter_success(
     mock_client_class: mock.MagicMock, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -60,7 +60,7 @@ def test_query_postgresql_with_parameter_success(
         ),
     ],
 )
-@mock.patch(SPANNER_CLIENT)
+@mock.patch(SPANNER_CLIENT, autospec=True)
 def test_query_postgresql_with_parameter_errors(
     mock_client_class: mock.MagicMock,
     capsys: pytest.CaptureFixture[str],
@@ -82,7 +82,7 @@ def test_query_postgresql_with_parameter_errors(
     assert PROJECT_ID not in err
 
 
-@mock.patch(SPANNER_CLIENT)
+@mock.patch(SPANNER_CLIENT, autospec=True)
 def test_query_postgresql_with_parameter_cli_entrypoint(
     mock_client_class: mock.MagicMock,
     monkeypatch: pytest.MonkeyPatch,
@@ -112,6 +112,8 @@ def test_query_postgresql_with_parameter_cli_entrypoint(
     assert "Row Count: 1" in capsys.readouterr().out
 
 
+# Live integration test: skipped unless RUN_INTEGRATION_TESTS=true is set along with
+# GOOGLE_CLOUD_PROJECT, SPANNER_INSTANCE_ID, and SPANNER_PG_DATABASE_ID.
 @conftest.live_only
 def test_query_postgresql_with_parameter_live(
     capsys: pytest.CaptureFixture[str],
