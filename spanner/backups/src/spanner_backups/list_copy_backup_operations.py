@@ -37,7 +37,7 @@ def list_copy_backup_operations(project_id: str, instance_id: str) -> None:
         operations = list(client.list_backup_operations(request=request))
     except exceptions.NotFound as err:
         print(
-            f"error: Spanner instance '{instance_id}' was not found: " f"{err.message}",
+            f"error: Spanner instance '{instance_id}' was not found: {err.message}",
             file=sys.stderr,
         )
     except exceptions.GoogleAPICallError as err:

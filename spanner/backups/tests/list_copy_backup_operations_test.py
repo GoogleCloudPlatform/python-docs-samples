@@ -44,7 +44,7 @@ def _fake_copy_op() -> operations_pb2.Operation:
     )
 
 
-@mock.patch(ADMIN_CLIENT)
+@mock.patch(ADMIN_CLIENT, autospec=True)
 def test_list_copy_backup_operations_success(
     mock_client_class: mock.MagicMock, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -79,7 +79,7 @@ def test_list_copy_backup_operations_success(
         ),
     ],
 )
-@mock.patch(ADMIN_CLIENT)
+@mock.patch(ADMIN_CLIENT, autospec=True)
 def test_list_copy_backup_operations_errors(
     mock_client_class: mock.MagicMock,
     capsys: pytest.CaptureFixture[str],
@@ -95,10 +95,9 @@ def test_list_copy_backup_operations_errors(
     _out, err = capsys.readouterr()
     assert err.startswith(expected_prefix)
     assert PROJECT_ID not in err
-    assert PROJECT_ID not in err
 
 
-@mock.patch(ADMIN_CLIENT)
+@mock.patch(ADMIN_CLIENT, autospec=True)
 def test_list_copy_backup_operations_cli_entrypoint(
     mock_client_class: mock.MagicMock,
     monkeypatch: pytest.MonkeyPatch,
@@ -123,6 +122,8 @@ def test_list_copy_backup_operations_cli_entrypoint(
     assert "Copy Backup Operation Count: 0" in capsys.readouterr().out
 
 
+# Live integration test: skipped unless RUN_INTEGRATION_TESTS=true is set along with
+# GOOGLE_CLOUD_PROJECT and SPANNER_INSTANCE_ID.
 @conftest.live_only
 def test_list_copy_backup_operations_live(capsys: pytest.CaptureFixture[str]) -> None:
     list_copy_backup_operations.list_copy_backup_operations(
