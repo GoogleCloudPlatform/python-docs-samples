@@ -40,7 +40,7 @@ def _fake_backup() -> spanner_admin_database_v1.Backup:
     )
 
 
-@mock.patch(ADMIN_CLIENT)
+@mock.patch(ADMIN_CLIENT, autospec=True)
 def test_copy_backup_success(
     mock_client_class: mock.MagicMock, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -79,7 +79,7 @@ def test_copy_backup_success(
         ),
     ],
 )
-@mock.patch(ADMIN_CLIENT)
+@mock.patch(ADMIN_CLIENT, autospec=True)
 def test_copy_backup_errors(
     mock_client_class: mock.MagicMock,
     capsys: pytest.CaptureFixture[str],
@@ -88,17 +88,19 @@ def test_copy_backup_errors(
 ) -> None:
     client = mock_client_class.return_value
     client.instance_path.return_value = f"projects/{PROJECT_ID}/instances/{INSTANCE_ID}"
-    client.copy_backup.side_effect = error
+    if isinstance(error, TimeoutError):
+        client.copy_backup.return_value.result.side_effect = error
+    else:
+        client.copy_backup.side_effect = error
 
     copy_backup.copy_backup(PROJECT_ID, INSTANCE_ID, BACKUP_ID, SOURCE_BACKUP)
 
     _out, err = capsys.readouterr()
     assert err.startswith(expected_prefix)
     assert PROJECT_ID not in err
-    assert PROJECT_ID not in err
 
 
-@mock.patch(ADMIN_CLIENT)
+@mock.patch(ADMIN_CLIENT, autospec=True)
 def test_copy_backup_cli_entrypoint(
     mock_client_class: mock.MagicMock,
     monkeypatch: pytest.MonkeyPatch,
@@ -127,6 +129,8 @@ def test_copy_backup_cli_entrypoint(
     assert "Backup State: READY" in capsys.readouterr().out
 
 
+# Live integration test: skipped unless RUN_INTEGRATION_TESTS=true is set along with
+# GOOGLE_CLOUD_PROJECT and SPANNER_INSTANCE_ID.
 @conftest.live_only
 def test_copy_backup_live(capsys: pytest.CaptureFixture[str]) -> None:
     admin = spanner_admin_database_v1.DatabaseAdminClient()

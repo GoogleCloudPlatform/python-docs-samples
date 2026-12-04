@@ -11,10 +11,10 @@ Python samples demonstrating Cloud Spanner backup creation, cross-instance backu
    source env/bin/activate
    ```
 
-2. Install dependencies:
+2. Install the samples and their dependencies:
 
    ```sh
-   pip install -r requirements.txt
+   pip install -e .
    ```
 
 ## Running Tests
