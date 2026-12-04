@@ -46,7 +46,7 @@ def _setup_admin(mock_client_class: mock.MagicMock) -> None:
     client.restore_database.return_value.result.return_value = db_pb
 
 
-@mock.patch(ADMIN_CLIENT)
+@mock.patch(ADMIN_CLIENT, autospec=True)
 def test_restore_backup_with_mr_cmek_success(
     mock_client_class: mock.MagicMock, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -77,7 +77,7 @@ def test_restore_backup_with_mr_cmek_success(
         ),
     ],
 )
-@mock.patch(ADMIN_CLIENT)
+@mock.patch(ADMIN_CLIENT, autospec=True)
 def test_restore_backup_with_mr_cmek_errors(
     mock_client_class: mock.MagicMock,
     capsys: pytest.CaptureFixture[str],
@@ -85,7 +85,12 @@ def test_restore_backup_with_mr_cmek_errors(
     expected_prefix: str,
 ) -> None:
     _setup_admin(mock_client_class)
-    mock_client_class.return_value.restore_database.side_effect = error
+    if isinstance(error, TimeoutError):
+        mock_client_class.return_value.restore_database.return_value.result.side_effect = (
+            error
+        )
+    else:
+        mock_client_class.return_value.restore_database.side_effect = error
 
     restore_backup_with_mr_cmek.restore_backup_with_mr_cmek(
         PROJECT_ID, INSTANCE_ID, NEW_DB_ID, BACKUP_ID, MR_KEYS
@@ -96,7 +101,7 @@ def test_restore_backup_with_mr_cmek_errors(
     assert PROJECT_ID not in err
 
 
-@mock.patch(ADMIN_CLIENT)
+@mock.patch(ADMIN_CLIENT, autospec=True)
 def test_restore_backup_with_mr_cmek_cli_entrypoint(
     mock_client_class: mock.MagicMock,
     monkeypatch: pytest.MonkeyPatch,
@@ -125,6 +130,9 @@ def test_restore_backup_with_mr_cmek_cli_entrypoint(
     assert "Configured KMS Keys: 3" in capsys.readouterr().out
 
 
+# Live integration test: skipped unless RUN_INTEGRATION_TESTS=true is set along with
+# GOOGLE_CLOUD_PROJECT, SPANNER_MR_INSTANCE_ID, SPANNER_MR_BACKUP_ID, and
+# SPANNER_MR_KMS_KEY_NAMES.
 @conftest.live_only
 def test_restore_backup_with_mr_cmek_live(capsys: pytest.CaptureFixture[str]) -> None:
     required = (
