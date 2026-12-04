@@ -30,7 +30,7 @@ PARTITION_ID = "example-partition"
 ADMIN_CLIENT = "google.cloud.spanner_admin_instance_v1.InstanceAdminClient"
 
 
-@mock.patch(ADMIN_CLIENT)
+@mock.patch(ADMIN_CLIENT, autospec=True)
 def test_create_instance_partition_success(
     mock_client_class: mock.MagicMock, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -68,7 +68,7 @@ def test_create_instance_partition_success(
         ),
     ],
 )
-@mock.patch(ADMIN_CLIENT)
+@mock.patch(ADMIN_CLIENT, autospec=True)
 def test_create_instance_partition_errors(
     mock_client_class: mock.MagicMock,
     capsys: pytest.CaptureFixture[str],
@@ -80,7 +80,10 @@ def test_create_instance_partition_errors(
     client.instance_config_path.return_value = (
         f"projects/{PROJECT_ID}/instanceConfigs/nam6"
     )
-    client.create_instance_partition.side_effect = error
+    if isinstance(error, TimeoutError):
+        client.create_instance_partition.return_value.result.side_effect = error
+    else:
+        client.create_instance_partition.side_effect = error
 
     create_instance_partition.create_instance_partition(
         PROJECT_ID, INSTANCE_ID, PARTITION_ID
@@ -91,7 +94,7 @@ def test_create_instance_partition_errors(
     assert PROJECT_ID not in err
 
 
-@mock.patch(ADMIN_CLIENT)
+@mock.patch(ADMIN_CLIENT, autospec=True)
 def test_create_instance_partition_cli_entrypoint(
     mock_client_class: mock.MagicMock,
     monkeypatch: pytest.MonkeyPatch,
@@ -125,6 +128,8 @@ def test_create_instance_partition_cli_entrypoint(
     assert "Partition State: READY" in capsys.readouterr().out
 
 
+# Live integration test: skipped unless RUN_INTEGRATION_TESTS=true is set along with
+# GOOGLE_CLOUD_PROJECT and SPANNER_MR_INSTANCE_ID.
 @conftest.live_only
 def test_create_instance_partition_live(capsys: pytest.CaptureFixture[str]) -> None:
     required = ("SPANNER_MR_INSTANCE_ID",)
