@@ -44,9 +44,7 @@ def update_instance_default_backup_schedule_type(
 
     try:
         operation = client.update_instance(request=request)
-        print(
-            f"Waiting for default_backup_schedule_type update on " f"'{instance_id}'..."
-        )
+        print(f"Waiting for default_backup_schedule_type update on '{instance_id}'...")
         updated = operation.result(timeout=300)
     except exceptions.NotFound as err:
         print(
