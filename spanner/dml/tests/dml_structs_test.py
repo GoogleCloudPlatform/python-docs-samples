@@ -37,7 +37,7 @@ def _setup_txn(mock_client_class: mock.MagicMock) -> mock.MagicMock:
     return txn
 
 
-@mock.patch(SPANNER_CLIENT)
+@mock.patch(SPANNER_CLIENT, autospec=True)
 def test_update_dml_with_struct_success(
     mock_client_class: mock.MagicMock, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -66,7 +66,7 @@ def test_update_dml_with_struct_success(
         ),
     ],
 )
-@mock.patch(SPANNER_CLIENT)
+@mock.patch(SPANNER_CLIENT, autospec=True)
 def test_update_dml_with_struct_errors(
     mock_client_class: mock.MagicMock,
     capsys: pytest.CaptureFixture[str],
@@ -86,7 +86,7 @@ def test_update_dml_with_struct_errors(
     assert PROJECT_ID not in err
 
 
-@mock.patch(SPANNER_CLIENT)
+@mock.patch(SPANNER_CLIENT, autospec=True)
 def test_update_dml_with_struct_cli_entrypoint(
     mock_client_class: mock.MagicMock,
     monkeypatch: pytest.MonkeyPatch,
@@ -112,6 +112,8 @@ def test_update_dml_with_struct_cli_entrypoint(
     assert "Updated Rows: 1" in capsys.readouterr().out
 
 
+# Live integration test: skipped unless RUN_INTEGRATION_TESTS=true is set along with
+# GOOGLE_CLOUD_PROJECT, SPANNER_INSTANCE_ID, and SPANNER_DATABASE_ID.
 @conftest.live_only
 def test_update_dml_with_struct_live(capsys: pytest.CaptureFixture[str]) -> None:
     client = spanner.Client(project=conftest.LIVE_PROJECT_ID)
