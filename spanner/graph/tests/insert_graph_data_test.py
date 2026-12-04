@@ -31,7 +31,7 @@ DATABASE_ID = "example-db"
 SPANNER_CLIENT = "google.cloud.spanner.Client"
 
 
-@mock.patch(SPANNER_CLIENT)
+@mock.patch(SPANNER_CLIENT, autospec=True)
 def test_insert_graph_data_success(
     mock_client_class: mock.MagicMock, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -66,7 +66,7 @@ def test_insert_graph_data_success(
         ),
     ],
 )
-@mock.patch(SPANNER_CLIENT)
+@mock.patch(SPANNER_CLIENT, autospec=True)
 def test_insert_graph_data_errors(
     mock_client_class: mock.MagicMock,
     capsys: pytest.CaptureFixture[str],
@@ -86,7 +86,7 @@ def test_insert_graph_data_errors(
     assert PROJECT_ID not in err
 
 
-@mock.patch(SPANNER_CLIENT)
+@mock.patch(SPANNER_CLIENT, autospec=True)
 def test_insert_graph_data_cli_entrypoint(
     mock_client_class: mock.MagicMock,
     monkeypatch: pytest.MonkeyPatch,
@@ -116,6 +116,8 @@ def test_insert_graph_data_cli_entrypoint(
     assert "InsertedNodes: 6" in capsys.readouterr().out
 
 
+# Live integration test: skipped unless RUN_INTEGRATION_TESTS=true is set along with
+# GOOGLE_CLOUD_PROJECT and SPANNER_INSTANCE_ID.
 @conftest.live_only
 def test_insert_graph_data_live(capsys: pytest.CaptureFixture[str]) -> None:
     admin = spanner_admin_database_v1.DatabaseAdminClient()
