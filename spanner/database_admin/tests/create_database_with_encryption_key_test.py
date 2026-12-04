@@ -31,7 +31,7 @@ KMS_KEY = f"projects/{PROJECT_ID}/locations/us-central1/keyRings/example-ring/cr
 ADMIN_CLIENT = "google.cloud.spanner_admin_database_v1.DatabaseAdminClient"
 
 
-@mock.patch(ADMIN_CLIENT)
+@mock.patch(ADMIN_CLIENT, autospec=True)
 def test_create_database_with_encryption_key_success(
     mock_client_class: mock.MagicMock, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -69,7 +69,7 @@ def test_create_database_with_encryption_key_success(
         ),
     ],
 )
-@mock.patch(ADMIN_CLIENT)
+@mock.patch(ADMIN_CLIENT, autospec=True)
 def test_create_database_with_encryption_key_errors(
     mock_client_class: mock.MagicMock,
     capsys: pytest.CaptureFixture[str],
@@ -79,7 +79,12 @@ def test_create_database_with_encryption_key_errors(
     mock_client_class.return_value.instance_path.return_value = (
         f"projects/{PROJECT_ID}/instances/{INSTANCE_ID}"
     )
-    mock_client_class.return_value.create_database.side_effect = error
+    if isinstance(error, TimeoutError):
+        mock_client_class.return_value.create_database.return_value.result.side_effect = (
+            error
+        )
+    else:
+        mock_client_class.return_value.create_database.side_effect = error
 
     create_database_with_encryption_key.create_database_with_encryption_key(
         PROJECT_ID, INSTANCE_ID, DATABASE_ID, KMS_KEY
@@ -90,7 +95,7 @@ def test_create_database_with_encryption_key_errors(
     assert PROJECT_ID not in err
 
 
-@mock.patch(ADMIN_CLIENT)
+@mock.patch(ADMIN_CLIENT, autospec=True)
 def test_create_database_with_encryption_key_cli_entrypoint(
     mock_client_class: mock.MagicMock,
     monkeypatch: pytest.MonkeyPatch,
@@ -127,6 +132,8 @@ def test_create_database_with_encryption_key_cli_entrypoint(
     assert "Encryption Key ID: example-key" in capsys.readouterr().out
 
 
+# Live integration test: skipped unless RUN_INTEGRATION_TESTS=true is set along with
+# GOOGLE_CLOUD_PROJECT, SPANNER_INSTANCE_ID, and SPANNER_KMS_KEY_NAME.
 @conftest.live_only
 def test_create_database_with_encryption_key_live(
     capsys: pytest.CaptureFixture[str],
