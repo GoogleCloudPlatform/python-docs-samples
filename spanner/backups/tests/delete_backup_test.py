@@ -36,7 +36,7 @@ def _setup_admin(mock_client_class: mock.MagicMock) -> None:
     client.get_backup.return_value.referencing_databases = []
 
 
-@mock.patch(ADMIN_CLIENT)
+@mock.patch(ADMIN_CLIENT, autospec=True)
 def test_delete_backup_success(
     mock_client_class: mock.MagicMock, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -62,7 +62,7 @@ def test_delete_backup_success(
         ),
     ],
 )
-@mock.patch(ADMIN_CLIENT)
+@mock.patch(ADMIN_CLIENT, autospec=True)
 def test_delete_backup_errors(
     mock_client_class: mock.MagicMock,
     capsys: pytest.CaptureFixture[str],
@@ -79,7 +79,7 @@ def test_delete_backup_errors(
     assert PROJECT_ID not in err
 
 
-@mock.patch(ADMIN_CLIENT)
+@mock.patch(ADMIN_CLIENT, autospec=True)
 def test_delete_backup_times_out_while_referenced(
     mock_client_class: mock.MagicMock, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -98,7 +98,7 @@ def test_delete_backup_times_out_while_referenced(
     assert PROJECT_ID not in err
 
 
-@mock.patch(ADMIN_CLIENT)
+@mock.patch(ADMIN_CLIENT, autospec=True)
 def test_delete_backup_cli_entrypoint(
     mock_client_class: mock.MagicMock,
     monkeypatch: pytest.MonkeyPatch,
@@ -123,6 +123,8 @@ def test_delete_backup_cli_entrypoint(
     assert f"Deleted Backup: {BACKUP_ID}" in capsys.readouterr().out
 
 
+# Live integration test: skipped unless RUN_INTEGRATION_TESTS=true is set along with
+# GOOGLE_CLOUD_PROJECT, SPANNER_INSTANCE_ID, and SPANNER_DISPOSABLE_BACKUP_ID.
 @conftest.live_only
 def test_delete_backup_live(capsys: pytest.CaptureFixture[str]) -> None:
     required = ("SPANNER_DISPOSABLE_BACKUP_ID",)
