@@ -41,7 +41,7 @@ def _make_create_op() -> mock.MagicMock:
     return op
 
 
-@mock.patch(ADMIN_CLIENT)
+@mock.patch(ADMIN_CLIENT, autospec=True)
 def test_list_backup_operations_success(
     mock_client_class: mock.MagicMock, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -71,7 +71,7 @@ def test_list_backup_operations_success(
         ),
     ],
 )
-@mock.patch(ADMIN_CLIENT)
+@mock.patch(ADMIN_CLIENT, autospec=True)
 def test_list_backup_operations_errors(
     mock_client_class: mock.MagicMock,
     capsys: pytest.CaptureFixture[str],
@@ -91,7 +91,7 @@ def test_list_backup_operations_errors(
     assert PROJECT_ID not in err
 
 
-@mock.patch(ADMIN_CLIENT)
+@mock.patch(ADMIN_CLIENT, autospec=True)
 def test_list_backup_operations_cli_entrypoint(
     mock_client_class: mock.MagicMock,
     monkeypatch: pytest.MonkeyPatch,
@@ -120,9 +120,11 @@ def test_list_backup_operations_cli_entrypoint(
     assert "Create Operations Count: 0" in capsys.readouterr().out
 
 
+# Live integration test: skipped unless RUN_INTEGRATION_TESTS=true is set along with
+# GOOGLE_CLOUD_PROJECT, SPANNER_INSTANCE_ID, SPANNER_DATABASE_ID, and SPANNER_BACKUP_ID.
 @conftest.live_only
 def test_list_backup_operations_live(capsys: pytest.CaptureFixture[str]) -> None:
-    required = ("SPANNER_BACKUP_ID",)
+    required = ("SPANNER_DATABASE_ID", "SPANNER_BACKUP_ID")
     missing = [name for name in required if not os.environ.get(name)]
     if missing:
         pytest.skip(f"Set {', '.join(missing)} to run this live test.")
