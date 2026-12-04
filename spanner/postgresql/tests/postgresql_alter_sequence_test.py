@@ -40,8 +40,8 @@ def _setup_txn(mock_client_class: mock.MagicMock) -> mock.MagicMock:
     return txn
 
 
-@mock.patch(SPANNER_CLIENT)
-@mock.patch(ADMIN_CLIENT)
+@mock.patch(SPANNER_CLIENT, autospec=True)
+@mock.patch(ADMIN_CLIENT, autospec=True)
 def test_alter_postgresql_sequence_success(
     mock_admin_class: mock.MagicMock,
     mock_client_class: mock.MagicMock,
@@ -80,8 +80,8 @@ def test_alter_postgresql_sequence_success(
         ),
     ],
 )
-@mock.patch(SPANNER_CLIENT)
-@mock.patch(ADMIN_CLIENT)
+@mock.patch(SPANNER_CLIENT, autospec=True)
+@mock.patch(ADMIN_CLIENT, autospec=True)
 def test_alter_postgresql_sequence_errors(
     mock_admin_class: mock.MagicMock,
     mock_client_class: mock.MagicMock,
@@ -95,7 +95,12 @@ def test_alter_postgresql_sequence_errors(
     mock_admin_class.return_value.database_path.return_value = (
         f"projects/{PROJECT_ID}/instances/{INSTANCE_ID}/databases/{DATABASE_ID}"
     )
-    mock_admin_class.return_value.update_database_ddl.side_effect = error
+    if isinstance(error, TimeoutError):
+        mock_admin_class.return_value.update_database_ddl.return_value.result.side_effect = (
+            error
+        )
+    else:
+        mock_admin_class.return_value.update_database_ddl.side_effect = error
 
     postgresql_alter_sequence.alter_postgresql_sequence(
         PROJECT_ID, INSTANCE_ID, DATABASE_ID
@@ -106,8 +111,8 @@ def test_alter_postgresql_sequence_errors(
     assert PROJECT_ID not in err
 
 
-@mock.patch(SPANNER_CLIENT)
-@mock.patch(ADMIN_CLIENT)
+@mock.patch(SPANNER_CLIENT, autospec=True)
+@mock.patch(ADMIN_CLIENT, autospec=True)
 def test_alter_postgresql_sequence_cli_entrypoint(
     mock_admin_class: mock.MagicMock,
     mock_client_class: mock.MagicMock,
@@ -142,6 +147,8 @@ def test_alter_postgresql_sequence_cli_entrypoint(
     assert "Inserted Customers: 3" in capsys.readouterr().out
 
 
+# Live integration test: skipped unless RUN_INTEGRATION_TESTS=true is set along with
+# GOOGLE_CLOUD_PROJECT, SPANNER_INSTANCE_ID, and SPANNER_PG_DATABASE_ID.
 @conftest.live_only
 def test_alter_postgresql_sequence_live(capsys: pytest.CaptureFixture[str]) -> None:
     admin = spanner_admin_database_v1.DatabaseAdminClient()
