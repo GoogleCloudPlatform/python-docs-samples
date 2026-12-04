@@ -31,7 +31,7 @@ DEFAULT_LEADER = "us-east4"
 ADMIN_CLIENT = "google.cloud.spanner_admin_database_v1.DatabaseAdminClient"
 
 
-@mock.patch(ADMIN_CLIENT)
+@mock.patch(ADMIN_CLIENT, autospec=True)
 def test_create_database_with_default_leader_success(
     mock_client_class: mock.MagicMock, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -68,7 +68,7 @@ def test_create_database_with_default_leader_success(
         ),
     ],
 )
-@mock.patch(ADMIN_CLIENT)
+@mock.patch(ADMIN_CLIENT, autospec=True)
 def test_create_database_with_default_leader_errors(
     mock_client_class: mock.MagicMock,
     capsys: pytest.CaptureFixture[str],
@@ -78,7 +78,12 @@ def test_create_database_with_default_leader_errors(
     mock_client_class.return_value.instance_path.return_value = (
         f"projects/{PROJECT_ID}/instances/{INSTANCE_ID}"
     )
-    mock_client_class.return_value.create_database.side_effect = error
+    if isinstance(error, TimeoutError):
+        mock_client_class.return_value.create_database.return_value.result.side_effect = (
+            error
+        )
+    else:
+        mock_client_class.return_value.create_database.side_effect = error
 
     create_database_with_default_leader.create_database_with_default_leader(
         PROJECT_ID, INSTANCE_ID, DATABASE_ID, DEFAULT_LEADER
@@ -89,7 +94,7 @@ def test_create_database_with_default_leader_errors(
     assert PROJECT_ID not in err
 
 
-@mock.patch(ADMIN_CLIENT)
+@mock.patch(ADMIN_CLIENT, autospec=True)
 def test_create_database_with_default_leader_cli_entrypoint(
     mock_client_class: mock.MagicMock,
     monkeypatch: pytest.MonkeyPatch,
@@ -125,6 +130,8 @@ def test_create_database_with_default_leader_cli_entrypoint(
     assert f"Default Leader: {DEFAULT_LEADER}" in capsys.readouterr().out
 
 
+# Live integration test: skipped unless RUN_INTEGRATION_TESTS=true is set along with
+# GOOGLE_CLOUD_PROJECT and SPANNER_MR_INSTANCE_ID.
 @conftest.live_only
 def test_create_database_with_default_leader_live(
     capsys: pytest.CaptureFixture[str],
