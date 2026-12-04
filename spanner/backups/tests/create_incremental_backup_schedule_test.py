@@ -13,6 +13,7 @@
 # limitations under the License.
 
 import datetime
+import os
 import runpy
 from unittest import mock
 import uuid
@@ -41,7 +42,7 @@ def _setup_admin(mock_client_class: mock.MagicMock) -> None:
     client.create_backup_schedule.return_value = sched
 
 
-@mock.patch(ADMIN_CLIENT)
+@mock.patch(ADMIN_CLIENT, autospec=True)
 def test_create_incremental_backup_schedule_success(
     mock_client_class: mock.MagicMock, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -72,7 +73,7 @@ def test_create_incremental_backup_schedule_success(
         ),
     ],
 )
-@mock.patch(ADMIN_CLIENT)
+@mock.patch(ADMIN_CLIENT, autospec=True)
 def test_create_incremental_backup_schedule_errors(
     mock_client_class: mock.MagicMock,
     capsys: pytest.CaptureFixture[str],
@@ -91,7 +92,7 @@ def test_create_incremental_backup_schedule_errors(
     assert PROJECT_ID not in err
 
 
-@mock.patch(ADMIN_CLIENT)
+@mock.patch(ADMIN_CLIENT, autospec=True)
 def test_create_incremental_backup_schedule_cli_entrypoint(
     mock_client_class: mock.MagicMock,
     monkeypatch: pytest.MonkeyPatch,
@@ -120,10 +121,16 @@ def test_create_incremental_backup_schedule_cli_entrypoint(
     assert "Retention Hours: 24" in capsys.readouterr().out
 
 
+# Live integration test: skipped unless RUN_INTEGRATION_TESTS=true is set along with
+# GOOGLE_CLOUD_PROJECT, SPANNER_INSTANCE_ID, and SPANNER_DATABASE_ID.
 @conftest.live_only
 def test_create_incremental_backup_schedule_live(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
+    required = ("SPANNER_DATABASE_ID",)
+    missing = [name for name in required if not os.environ.get(name)]
+    if missing:
+        pytest.skip(f"Set {', '.join(missing)} to run this live test.")
     admin = spanner_admin_database_v1.DatabaseAdminClient()
     db_path = admin.database_path(
         conftest.LIVE_PROJECT_ID,
