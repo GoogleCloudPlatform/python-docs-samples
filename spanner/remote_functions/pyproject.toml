@@ -22,9 +22,10 @@ build-backend = "setuptools.build_meta"
 name = "spanner-remote-functions-samples"
 version = "0.0.0"
 requires-python = ">=3.13"
-dependencies = [
-    "flask==3.1.3",
-    "functions-framework==3.10.2",
-]
+# Dependencies are pinned in requirements.txt, the single source of truth.
+dynamic = ["dependencies"]
 # PyPI rejects uploads with this classifier.
 classifiers = ["Private :: Do Not Upload"]
+
+[tool.setuptools.dynamic]
+dependencies = {file = ["requirements.txt"]}
