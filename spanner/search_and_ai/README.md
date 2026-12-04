@@ -11,10 +11,10 @@ Python samples demonstrating vector search (`COSINE_DISTANCE`, `APPROX_COSINE_DI
    source env/bin/activate
    ```
 
-2. Install dependencies:
+2. Install the samples and their dependencies:
 
    ```sh
-   pip install -r requirements.txt
+   pip install -e .
    ```
 
 3. Set your Google Cloud project ID and run a sample:
