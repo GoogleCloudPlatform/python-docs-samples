@@ -25,7 +25,6 @@ from . import conftest
 PROJECT_ID = "example-project-id"
 INSTANCE_ID = "example-instance"
 DATABASE_ID = "example-db"
-DATABASE_NAME = f"projects/{PROJECT_ID}/instances/{INSTANCE_ID}/databases/{DATABASE_ID}"
 SPANNER_CLIENT = "google.cloud.spanner.Client"
 OTLP_METRIC_EXPORTER = (
     "spanner_observability.opentelemetry_capture_query_stats_metric.OTLPMetricExporter"
@@ -51,8 +50,8 @@ def _configure_mock_exporter(mock_exporter_class: mock.MagicMock) -> None:
     exp._preferred_aggregation = {}
 
 
-@mock.patch(OTLP_METRIC_EXPORTER)
-@mock.patch(SPANNER_CLIENT)
+@mock.patch(OTLP_METRIC_EXPORTER, autospec=True)
+@mock.patch(SPANNER_CLIENT, autospec=True)
 def test_capture_query_stats_metric_success(
     mock_client_class: mock.MagicMock,
     mock_exporter_class: mock.MagicMock,
@@ -62,7 +61,6 @@ def test_capture_query_stats_metric_success(
     database = (
         mock_client_class.return_value.instance.return_value.database.return_value
     )
-    database.name = DATABASE_NAME
     snapshot = database.snapshot.return_value.__enter__.return_value
     snapshot.execute_sql.return_value = _mock_profiled_result(
         [(1, "Marc")], "2.50 msecs"
@@ -93,8 +91,8 @@ def test_capture_query_stats_metric_success(
         ),
     ],
 )
-@mock.patch(OTLP_METRIC_EXPORTER)
-@mock.patch(SPANNER_CLIENT)
+@mock.patch(OTLP_METRIC_EXPORTER, autospec=True)
+@mock.patch(SPANNER_CLIENT, autospec=True)
 def test_capture_query_stats_metric_errors(
     mock_client_class: mock.MagicMock,
     mock_exporter_class: mock.MagicMock,
@@ -117,12 +115,10 @@ def test_capture_query_stats_metric_errors(
     assert out == ""
     assert err.startswith(expected_prefix)
     assert PROJECT_ID not in err
-    assert PROJECT_ID not in err
-    assert PROJECT_ID not in err
 
 
-@mock.patch(OTLP_METRIC_EXPORTER_SRC)
-@mock.patch(SPANNER_CLIENT)
+@mock.patch(OTLP_METRIC_EXPORTER_SRC, autospec=True)
+@mock.patch(SPANNER_CLIENT, autospec=True)
 def test_capture_query_stats_metric_cli_entrypoint(
     mock_client_class: mock.MagicMock,
     mock_exporter_class: mock.MagicMock,
@@ -133,7 +129,6 @@ def test_capture_query_stats_metric_cli_entrypoint(
     database = (
         mock_client_class.return_value.instance.return_value.database.return_value
     )
-    database.name = DATABASE_NAME
     snapshot = database.snapshot.return_value.__enter__.return_value
     snapshot.execute_sql.return_value = _mock_profiled_result(
         [(1, "Marc")], "1.20 msecs"
@@ -159,6 +154,8 @@ def test_capture_query_stats_metric_cli_entrypoint(
     assert "Elapsed Milliseconds: 1.20" in capsys.readouterr().out
 
 
+# Live integration test: skipped unless RUN_INTEGRATION_TESTS=true is set along with
+# GOOGLE_CLOUD_PROJECT, SPANNER_INSTANCE_ID, and SPANNER_DATABASE_ID.
 @conftest.live_only
 def test_capture_query_stats_metric_live(capsys: pytest.CaptureFixture[str]) -> None:
     with mock.patch(OTLP_METRIC_EXPORTER) as mock_exp:
