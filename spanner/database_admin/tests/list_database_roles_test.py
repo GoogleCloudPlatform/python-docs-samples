@@ -27,7 +27,7 @@ DATABASE_ID = "example-db"
 ADMIN_CLIENT = "google.cloud.spanner_admin_database_v1.DatabaseAdminClient"
 
 
-@mock.patch(ADMIN_CLIENT)
+@mock.patch(ADMIN_CLIENT, autospec=True)
 def test_list_database_roles_success(
     mock_client_class: mock.MagicMock, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -58,7 +58,7 @@ def test_list_database_roles_success(
         ),
     ],
 )
-@mock.patch(ADMIN_CLIENT)
+@mock.patch(ADMIN_CLIENT, autospec=True)
 def test_list_database_roles_errors(
     mock_client_class: mock.MagicMock,
     capsys: pytest.CaptureFixture[str],
@@ -77,7 +77,7 @@ def test_list_database_roles_errors(
     assert PROJECT_ID not in err
 
 
-@mock.patch(ADMIN_CLIENT)
+@mock.patch(ADMIN_CLIENT, autospec=True)
 def test_list_database_roles_cli_entrypoint(
     mock_client_class: mock.MagicMock,
     monkeypatch: pytest.MonkeyPatch,
@@ -105,6 +105,8 @@ def test_list_database_roles_cli_entrypoint(
     assert "Role Count: 0" in capsys.readouterr().out
 
 
+# Live integration test: skipped unless RUN_INTEGRATION_TESTS=true is set along with
+# GOOGLE_CLOUD_PROJECT, SPANNER_INSTANCE_ID, and SPANNER_DATABASE_ID.
 @conftest.live_only
 def test_list_database_roles_live(capsys: pytest.CaptureFixture[str]) -> None:
     list_database_roles.list_database_roles(
