@@ -26,18 +26,16 @@ from . import conftest
 PROJECT_ID = "example-project-id"
 INSTANCE_ID = "example-instance"
 DATABASE_ID = "example-db"
-DATABASE_NAME = f"projects/{PROJECT_ID}/instances/{INSTANCE_ID}/databases/{DATABASE_ID}"
 SPANNER_CLIENT = "google.cloud.spanner.Client"
 
 
-@mock.patch(SPANNER_CLIENT)
+@mock.patch(SPANNER_CLIENT, autospec=True)
 def test_transfer_budget_with_select_for_update_success(
     mock_client_class: mock.MagicMock, capsys: pytest.CaptureFixture[str]
 ) -> None:
     database = (
         mock_client_class.return_value.instance.return_value.database.return_value
     )
-    database.name = DATABASE_NAME
     transaction = mock.MagicMock()
     transaction.execute_sql.side_effect = [
         [(500000,)],
@@ -72,7 +70,7 @@ def test_transfer_budget_with_select_for_update_success(
     assert err == ""
 
 
-@mock.patch(SPANNER_CLIENT)
+@mock.patch(SPANNER_CLIENT, autospec=True)
 def test_transfer_budget_with_select_for_update_missing_album(
     mock_client_class: mock.MagicMock, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -105,7 +103,7 @@ def test_transfer_budget_with_select_for_update_missing_album(
         ),
     ],
 )
-@mock.patch(SPANNER_CLIENT)
+@mock.patch(SPANNER_CLIENT, autospec=True)
 def test_transfer_budget_with_select_for_update_errors(
     mock_client_class: mock.MagicMock,
     capsys: pytest.CaptureFixture[str],
@@ -125,10 +123,9 @@ def test_transfer_budget_with_select_for_update_errors(
     assert out == ""
     assert err.startswith(expected_prefix)
     assert PROJECT_ID not in err
-    assert PROJECT_ID not in err
 
 
-@mock.patch(SPANNER_CLIENT)
+@mock.patch(SPANNER_CLIENT, autospec=True)
 def test_transfer_budget_with_select_for_update_cli_entrypoint(
     mock_client_class: mock.MagicMock,
     monkeypatch: pytest.MonkeyPatch,
@@ -137,7 +134,6 @@ def test_transfer_budget_with_select_for_update_cli_entrypoint(
     database = (
         mock_client_class.return_value.instance.return_value.database.return_value
     )
-    database.name = DATABASE_NAME
     transaction = mock.MagicMock()
     transaction.execute_sql.side_effect = [[(500000,)], [(300000,)]]
     database.run_in_transaction.side_effect = lambda fn, **_kw: fn(transaction)
@@ -159,6 +155,8 @@ def test_transfer_budget_with_select_for_update_cli_entrypoint(
     assert "Source Budget: 490000" in capsys.readouterr().out
 
 
+# Live integration test: skipped unless RUN_INTEGRATION_TESTS=true is set along with
+# GOOGLE_CLOUD_PROJECT, SPANNER_INSTANCE_ID, and SPANNER_DATABASE_ID.
 @conftest.live_only
 def test_transfer_budget_with_select_for_update_live(
     capsys: pytest.CaptureFixture[str],
