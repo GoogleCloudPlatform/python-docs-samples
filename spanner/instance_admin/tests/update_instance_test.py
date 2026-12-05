@@ -120,6 +120,7 @@ def test_update_instance_live(capsys: pytest.CaptureFixture[str]) -> None:
     inst_path = admin.instance_path(conftest.LIVE_PROJECT_ID, live_inst)
     orig = admin.get_instance(name=inst_path)
     orig_labels = dict(orig.labels)
+    orig_edition = orig.edition
     try:
         update_instance.update_instance(conftest.LIVE_PROJECT_ID, live_inst)
         out, err = capsys.readouterr()
@@ -127,11 +128,15 @@ def test_update_instance_live(capsys: pytest.CaptureFixture[str]) -> None:
         assert conftest.LIVE_PROJECT_ID not in out
         assert "Edition: ENTERPRISE" in out
     finally:
+        # The sample changes both labels and edition, so restore both.
+        restore = spanner_admin_instance_v1.Instance(name=inst_path, labels=orig_labels)
+        paths = ["labels"]
+        if orig_edition and admin.get_instance(name=inst_path).edition != orig_edition:
+            restore.edition = orig_edition
+            paths.append("edition")
         admin.update_instance(
             request=spanner_admin_instance_v1.UpdateInstanceRequest(
-                instance=spanner_admin_instance_v1.Instance(
-                    name=inst_path, labels=orig_labels
-                ),
-                field_mask={"paths": ["labels"]},
+                instance=restore,
+                field_mask={"paths": paths},
             )
         ).result(timeout=300)
