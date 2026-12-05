@@ -42,7 +42,6 @@ def create_instance_config(
         custom_config = spanner_admin_instance_v1.InstanceConfig(
             name=custom_config_path,
             display_name="Custom Python Sample Config",
-            config_type=spanner_admin_instance_v1.InstanceConfig.Type.USER_MANAGED,
             replicas=replicas,
             base_config=base_config.name,
             labels={"cloud_spanner_samples": "true"},
