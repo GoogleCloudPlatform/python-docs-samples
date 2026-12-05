@@ -26,7 +26,12 @@ def enable_fine_grained_access(
     iam_member: str,
     database_role: str,
 ) -> None:
-    """Grants conditional fineGrainedAccessUser IAM access for a database role.
+    """Grants a principal fine-grained access to one Spanner database role.
+
+    Two IAM bindings are needed. `roles/spanner.fineGrainedAccessUser` makes the
+    principal a fine-grained access control user, and
+    `roles/spanner.databaseRoleUser`, with a condition naming the database role,
+    grants access to that role.
 
     Args:
         project_id: The Google Cloud project ID.
@@ -46,12 +51,16 @@ def enable_fine_grained_access(
     try:
         policy = client.get_iam_policy(request=get_request)
         policy.version = 3
-        binding = policy.bindings.add(
+        policy.bindings.add(
             role="roles/spanner.fineGrainedAccessUser",
             members=[iam_member],
         )
-        binding.condition.title = f"fgac_{database_role}"
-        binding.condition.expression = condition_expr
+        role_binding = policy.bindings.add(
+            role="roles/spanner.databaseRoleUser",
+            members=[iam_member],
+        )
+        role_binding.condition.title = f"fgac_{database_role}"
+        role_binding.condition.expression = condition_expr
         updated_policy = client.set_iam_policy(
             request={"resource": database_path, "policy": policy}
         )
