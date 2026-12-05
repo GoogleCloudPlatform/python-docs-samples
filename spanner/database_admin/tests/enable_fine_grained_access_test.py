@@ -18,6 +18,7 @@ from unittest import mock
 
 from google.api_core import exceptions
 from google.cloud import spanner_admin_database_v1
+from google.iam.v1 import policy_pb2
 import pytest
 from spanner_database_admin import enable_fine_grained_access
 
@@ -39,6 +40,7 @@ def test_enable_fine_grained_access_success(
     client.database_path.return_value = (
         f"projects/{PROJECT_ID}/instances/{INSTANCE_ID}/databases/{DATABASE_ID}"
     )
+    client.get_iam_policy.return_value = policy_pb2.Policy()
     client.set_iam_policy.return_value.version = 3
 
     enable_fine_grained_access.enable_fine_grained_access(
@@ -46,6 +48,18 @@ def test_enable_fine_grained_access_success(
     )
 
     client.set_iam_policy.assert_called_once()
+    policy = client.set_iam_policy.call_args.kwargs["request"]["policy"]
+    assert policy.version == 3
+    user_binding, role_binding = policy.bindings
+    assert user_binding.role == "roles/spanner.fineGrainedAccessUser"
+    assert list(user_binding.members) == [IAM_MEMBER]
+    assert user_binding.condition.expression == ""
+    assert role_binding.role == "roles/spanner.databaseRoleUser"
+    assert list(role_binding.members) == [IAM_MEMBER]
+    assert role_binding.condition.title == "fgac_new_parent"
+    assert role_binding.condition.expression == (
+        'resource.name.endsWith("/databaseRoles/new_parent")'
+    )
     out, err = capsys.readouterr()
     assert f"Resource ID: {DATABASE_ID}" in out
     assert "Database Role: new_parent" in out
@@ -140,6 +154,14 @@ def test_enable_fine_grained_access_live(capsys: pytest.CaptureFixture[str]) -> 
         conftest.LIVE_INSTANCE_ID,
         conftest.LIVE_DATABASE_ID,
     )
+    policy_request = {"resource": db_path, "options": {"requested_policy_version": 3}}
+    fgac_role = "roles/spanner.fineGrainedAccessUser"
+    # Remember whether the principal already had the unconditioned grant, so the
+    # cleanup only removes what this test added.
+    had_fgac_user = any(
+        b.role == fgac_role and not b.condition.expression and iam_member in b.members
+        for b in admin.get_iam_policy(request=policy_request).bindings
+    )
     try:
         enable_fine_grained_access.enable_fine_grained_access(
             conftest.LIVE_PROJECT_ID,
@@ -153,14 +175,32 @@ def test_enable_fine_grained_access_live(capsys: pytest.CaptureFixture[str]) -> 
         assert conftest.LIVE_PROJECT_ID not in out
         assert "Database Role: new_parent" in out
         assert "Policy Version: 3" in out
-    finally:
-        cur_policy = admin.get_iam_policy(
-            request={"resource": db_path, "options": {"requested_policy_version": 3}}
+        granted = admin.get_iam_policy(request=policy_request)
+        assert any(
+            b.role == "roles/spanner.databaseRoleUser"
+            and iam_member in b.members
+            and b.condition.title == "fgac_new_parent"
+            for b in granted.bindings
         )
+        assert any(
+            b.role == fgac_role
+            and iam_member in b.members
+            and not b.condition.expression
+            for b in granted.bindings
+        )
+    finally:
+        cur_policy = admin.get_iam_policy(request=policy_request)
         cur_policy.version = 3
-        kept = [
-            b for b in cur_policy.bindings if b.condition.title != "fgac_new_parent"
-        ]
+        kept = []
+        for b in cur_policy.bindings:
+            if b.condition.title == "fgac_new_parent":
+                continue
+            if b.role == fgac_role and not b.condition.expression and not had_fgac_user:
+                while iam_member in b.members:
+                    b.members.remove(iam_member)
+                if not b.members:
+                    continue
+            kept.append(b)
         del cur_policy.bindings[:]
         cur_policy.bindings.extend(kept)
         admin.set_iam_policy(request={"resource": db_path, "policy": cur_policy})
