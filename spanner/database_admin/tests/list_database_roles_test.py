@@ -40,6 +40,11 @@ def test_list_database_roles_success(
 
     list_database_roles.list_database_roles(PROJECT_ID, INSTANCE_ID, DATABASE_ID)
 
+    client = mock_client_class.return_value
+    client.database_path.assert_called_once_with(PROJECT_ID, INSTANCE_ID, DATABASE_ID)
+    client.list_database_roles.assert_called_once()
+    request = client.list_database_roles.call_args.kwargs["request"]
+    assert request.parent == client.database_path.return_value
     out, err = capsys.readouterr()
     assert f"Resource ID: {DATABASE_ID}" in out
     assert "Database Role: public" in out
