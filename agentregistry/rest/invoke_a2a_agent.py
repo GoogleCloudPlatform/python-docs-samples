@@ -57,11 +57,16 @@ def invoke_a2a_agent(
         (agent_resource.get("protocols") or [{}])[0].get("interfaces", [])
     )
     iface = next(
-        i
-        for i in interfaces
-        if i.get("protocolBinding", "HTTP+JSON")
-        in ("HTTP+JSON", "HTTP_JSON", "JSONRPC")
+        (
+            i
+            for i in interfaces
+            if i.get("protocolBinding", "HTTP+JSON")
+            in ("HTTP+JSON", "HTTP_JSON", "JSONRPC")
+        ),
+        None,
     )
+    if iface is None:
+        raise ValueError("No supported A2A interface found in the agent resource.")
     endpoint_url = iface["url"]
     binding = iface.get("protocolBinding", "HTTP+JSON")
     tenant = iface.get("tenant", "")

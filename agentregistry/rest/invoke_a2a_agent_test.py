@@ -133,3 +133,52 @@ def test_invoke_a2a_agent_jsonrpc_cloud_run() -> None:
         )
 
     assert result == expected_reply
+
+
+def test_invoke_a2a_agent_no_supported_interface() -> None:
+    fake_creds = mock.Mock()
+    fake_creds.token = "fake-access-token"
+
+    agent_resource = {
+        "card": {
+            "content": {
+                "supportedInterfaces": [
+                    {
+                        "url": "https://example.com",
+                        "protocolBinding": "GRPC",
+                    }
+                ]
+            }
+        }
+    }
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json=agent_resource)
+
+    transport = httpx.MockTransport(handler)
+    real_client = httpx.Client
+
+    def client_factory(**kwargs: Any) -> httpx.Client:
+        return real_client(transport=transport, **kwargs)
+
+    with (
+        mock.patch.object(
+            invoke_a2a_agent.google.auth,
+            "default",
+            return_value=(fake_creds, "test-project"),
+        ),
+        mock.patch.object(
+            invoke_a2a_agent.httpx,
+            "Client",
+            side_effect=client_factory,
+        ),
+    ):
+        try:
+            invoke_a2a_agent.invoke_a2a_agent(
+                project_id="test-project",
+                location="global",
+                agent_id="test-agent",
+            )
+            raise AssertionError("Expected ValueError")
+        except ValueError as err:
+            assert "No supported A2A interface" in str(err)
