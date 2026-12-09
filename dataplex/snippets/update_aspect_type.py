@@ -12,7 +12,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-# [START dataplex_update_aspect_type]
 from typing import List
 
 from google.cloud import dataplex_v1
@@ -86,4 +85,3 @@ if __name__ == "__main__":
         project_id, location, aspect_type_id, aspect_fields
     )
     print(f"Successfully updated aspect type: {updated_aspect_type.name}")
-# [END dataplex_update_aspect_type]

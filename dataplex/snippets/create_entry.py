@@ -12,7 +12,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-# [START dataplex_create_entry]
 from google.cloud import dataplex_v1
 from google.protobuf import struct_pb2
 
@@ -68,4 +67,3 @@ if __name__ == "__main__":
 
     created_entry = create_entry(project_id, location, entry_group_id, entry_id)
     print(f"Successfully created entry: {created_entry.name}")
-# [END dataplex_create_entry]
