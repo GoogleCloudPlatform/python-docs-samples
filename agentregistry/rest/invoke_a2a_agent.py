@@ -14,6 +14,7 @@
 
 # [START agentregistry_rest_invoke_a2a_agent]
 # [START agentregistry_rest_fetch_agent_resource]
+import sys
 from typing import Any
 from urllib.parse import urlparse
 import uuid
@@ -28,26 +29,38 @@ def invoke_a2a_agent(
     project_id: str = "PROJECT_ID",
     location: str = "global",
     agent_id: str = "AGENT_ID",
-) -> dict[str, Any]:
-    """Fetches a registered A2A agent from Agent Registry and sends a message."""
+) -> None:
+    """Fetches a registered A2A agent from Agent Registry and sends a message.
+
+    Note: Invoking non-googleapis.com endpoints (such as Cloud Run or IAP) uses
+    id_token.fetch_id_token(), which requires a GCP metadata server or service
+    account key and is not supported under local user ADC.
+    """
     creds, _ = google.auth.default(
         scopes=["https://www.googleapis.com/auth/cloud-platform"]
     )
-    creds.refresh(Request())
+    if not creds.valid:
+        creds.refresh(Request())
 
     registry_url = (
         f"https://agentregistry.googleapis.com/v1/projects/{project_id}"
         f"/locations/{location}/agents/{agent_id}"
     )
     client = httpx.Client(timeout=60.0)
-    reg_response = client.get(
-        registry_url,
-        headers={
-            "Authorization": f"Bearer {creds.token}",
-            "X-Goog-User-Project": project_id,
-        },
-    )
-    reg_response.raise_for_status()
+    try:
+        reg_response = client.get(
+            registry_url,
+            # Send the OAuth bearer token and quota/billing project header.
+            headers={
+                "Authorization": f"Bearer {creds.token}",
+                "X-Goog-User-Project": project_id,
+            },
+        )
+        reg_response.raise_for_status()
+    except httpx.HTTPError as err:
+        print(f"error: failed to fetch agent {agent_id}: {err}", file=sys.stderr)
+        client.close()
+        return
     agent_resource = reg_response.json()
     # [END agentregistry_rest_fetch_agent_resource]
 
@@ -66,6 +79,7 @@ def invoke_a2a_agent(
         None,
     )
     if iface is None:
+        client.close()
         raise ValueError("No supported A2A interface found in the agent resource.")
     endpoint_url = iface["url"]
     binding = iface.get("protocolBinding", "HTTP+JSON")
@@ -79,6 +93,7 @@ def invoke_a2a_agent(
         headers["Authorization"] = f"Bearer {creds.token}"
         headers["X-Goog-User-Project"] = project_id
     else:
+        # fetch_id_token() requires a GCP metadata server or service account key.
         oidc_audience = f"https://{host}"
         oidc_jwt = id_token.fetch_id_token(Request(), oidc_audience)
         headers["Authorization"] = f"Bearer {oidc_jwt}"
@@ -106,11 +121,17 @@ def invoke_a2a_agent(
         prefix = f"/{tenant.strip('/')}" if tenant else ""
         target_url = f"{endpoint_url.rstrip('/')}{prefix}/message:send"
 
-    response = client.post(target_url, headers=headers, json=payload)
-    response.raise_for_status()
+    try:
+        response = client.post(target_url, headers=headers, json=payload)
+        response.raise_for_status()
+    except httpx.HTTPError as err:
+        print(f"error: failed to send A2A message: {err}", file=sys.stderr)
+        client.close()
+        return
     body = response.json()
     if binding == "JSONRPC":
         if "error" in body:
+            client.close()
             raise RuntimeError(f"JSON-RPC error: {body['error']}")
         send_message_response: dict[str, Any] = body["result"]
     else:
@@ -118,7 +139,6 @@ def invoke_a2a_agent(
     print(send_message_response)
     client.close()
     # [END agentregistry_rest_send_a2a_message]
-    return send_message_response
 # [END agentregistry_rest_invoke_a2a_agent]
 
 

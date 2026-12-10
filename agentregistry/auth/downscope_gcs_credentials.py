@@ -13,14 +13,17 @@
 # limitations under the License.
 
 # [START agentregistry_auth_downscope_gcs_credentials]
+import sys
+
 import google.auth
 from google.auth import downscoped
+from google.auth.exceptions import RefreshError
 from google.auth.transport.requests import Request
 
 
 def downscope_gcs_credentials(
     bucket_name: str = "BUCKET_NAME",
-) -> downscoped.Credentials:
+) -> None:
     """Restricts a Cloud Storage token with a Credential Access Boundary."""
     source_creds, _ = google.auth.default(
         scopes=["https://www.googleapis.com/auth/cloud-platform"]
@@ -38,8 +41,19 @@ def downscope_gcs_credentials(
         source_credentials=source_creds,
         credential_access_boundary=cab,
     )
-    downscoped_creds.refresh(Request())
-    return downscoped_creds
+    try:
+        downscoped_creds.refresh(Request())
+    except RefreshError as err:
+        print(
+            f"error: failed to refresh downscoped credentials for bucket "
+            f"{bucket_name}: {err}",
+            file=sys.stderr,
+        )
+        return
+    print(
+        f"Downscoped credentials for bucket {bucket_name} "
+        f"(expiry: {downscoped_creds.expiry})"
+    )
 # [END agentregistry_auth_downscope_gcs_credentials]
 
 
