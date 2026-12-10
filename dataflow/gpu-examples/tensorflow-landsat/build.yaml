@@ -20,13 +20,16 @@
 # -----------------------------------------------------------------------------
 
 substitutions:
+  _REGION: us-central1
+  _REPOSITORY: tensorflow-landsat-sample
   _IMAGE: samples/dataflow/landsat-gpu:latest
 
 steps:
 - name: gcr.io/cloud-builders/docker
-  args: [ build, --tag=gcr.io/$PROJECT_ID/$_IMAGE, . ]
+  args: [ build, --tag=$_REGION-docker.pkg.dev/$PROJECT_ID/$_REPOSITORY/$_IMAGE, . ]
 
-images: [ gcr.io/$PROJECT_ID/$_IMAGE ]
+images: [ $_REGION-docker.pkg.dev/$PROJECT_ID/$_REPOSITORY/$_IMAGE ]
 
 options:
   machineType: E2_HIGHCPU_8
+  workerRelease: regular
