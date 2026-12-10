@@ -12,6 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+# [START agentregistry_adk_compose_multi_agent_complete]
 # [START agentregistry_adk_initialize_client]
 from collections.abc import Iterator
 
@@ -87,6 +88,7 @@ def compose_multi_agent(
     )
     return root_agent
 # [END agentregistry_adk_compose_multi_agent]
+# [END agentregistry_adk_compose_multi_agent_complete]
 
 
 if __name__ == "__main__":
