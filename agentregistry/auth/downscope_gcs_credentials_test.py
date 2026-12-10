@@ -14,11 +14,10 @@
 
 from unittest import mock
 
+import downscope_gcs_credentials
 import google.auth
 from google.auth.exceptions import RefreshError
 import pytest
-
-import downscope_gcs_credentials
 
 
 def test_downscope_gcs_credentials(capsys: pytest.CaptureFixture[str]) -> None:

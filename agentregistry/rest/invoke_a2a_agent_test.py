@@ -16,9 +16,8 @@ from unittest import mock
 
 import google.auth
 import httpx
-import pytest
-
 import invoke_a2a_agent
+import pytest
 
 
 def test_invoke_a2a_agent_http_json(
