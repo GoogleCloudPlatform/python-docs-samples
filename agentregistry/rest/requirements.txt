@@ -1,0 +1,2 @@
+google-auth[requests]==2.63.4
+httpx==0.29.0

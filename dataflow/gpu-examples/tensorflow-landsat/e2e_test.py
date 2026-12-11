@@ -14,6 +14,9 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+from collections.abc import Iterator
+import subprocess
+
 try:
     # `conftest` cannot be imported when running in `nox`, but we still
     # try to import it for the autocomplete when writing the tests.
@@ -24,29 +27,69 @@ from google.cloud import storage
 import pytest
 
 NAME = "dataflow/gpu-examples/tensorflow-landsat"
+REPOSITORY = "tensorflow-landsat-sample"
 
 
 @pytest.fixture(scope="session")
-def bucket_name(utils: Utils) -> str:
+def bucket_name(utils: Utils) -> Iterator[str]:
     yield from utils.storage_bucket(NAME)
 
 
 @pytest.fixture(scope="session")
-def build_image(utils: Utils) -> str:
+def artifact_registry_repo(utils: Utils) -> Iterator[str]:
+    repo_name = f"{REPOSITORY}-{utils.uuid}"
+    subprocess.check_call(
+        [
+            "gcloud",
+            "artifacts",
+            "repositories",
+            "create",
+            repo_name,
+            "--repository-format=docker",
+            f"--location={utils.region}",
+            f"--project={utils.project}",
+            "--quiet",
+        ]
+    )
+    try:
+        yield repo_name
+    finally:
+        subprocess.check_call(
+            [
+                "gcloud",
+                "artifacts",
+                "repositories",
+                "delete",
+                repo_name,
+                f"--location={utils.region}",
+                f"--project={utils.project}",
+                "--quiet",
+            ]
+        )
+
+
+@pytest.fixture(scope="session")
+def build_image(utils: Utils, artifact_registry_repo: str) -> Iterator[str]:
     yield from utils.cloud_build_submit(
-        image_name=NAME,
         config="build.yaml",
-        substitutions={"_IMAGE": f"{NAME}:{utils.uuid}"},
+        substitutions={
+            "_REGION": utils.region,
+            "_REPOSITORY": artifact_registry_repo,
+            "_IMAGE": f"{NAME}:{utils.uuid}",
+        },
     )
 
 
 @pytest.fixture(scope="session")
-def run_dataflow_job(utils: Utils, bucket_name: str, build_image: str) -> str:
+def run_dataflow_job(
+    utils: Utils, bucket_name: str, artifact_registry_repo: str, build_image: str
+) -> Iterator[str]:
     # Run the Beam pipeline in Dataflow making sure GPUs are used.
     yield from utils.cloud_build_submit(
         config="run.yaml",
         substitutions={
             "_JOB_NAME": utils.hyphen_name(NAME),
+            "_REPOSITORY": artifact_registry_repo,
             "_IMAGE": f"{NAME}:{utils.uuid}",
             "_TEMP_LOCATION": f"gs://{bucket_name}/temp",
             "_REGION": utils.region,
