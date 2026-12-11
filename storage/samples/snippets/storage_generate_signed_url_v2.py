@@ -26,6 +26,12 @@ from google.cloud import storage
 def generate_signed_url(bucket_name, blob_name):
     """Generates a v2 signed URL for downloading a blob.
 
+    Warning: The legacy V2 signing process isn't considered secure and lacks
+    the security protections of V4 signing. For stronger security, use the V4
+    signing process
+    (https://cloud.google.com/storage/docs/access-control/signed-urls)
+    instead and migrate any existing V2 signed URL workflows to V4.
+
     Note that this method requires a service account key file.
     """
     # bucket_name = 'your-bucket-name'
@@ -36,6 +42,7 @@ def generate_signed_url(bucket_name, blob_name):
     blob = bucket.blob(blob_name)
 
     url = blob.generate_signed_url(
+        version="v2",
         # This URL is valid for 1 hour
         expiration=datetime.timedelta(hours=1),
         # Allow GET requests using this URL.
