@@ -57,6 +57,7 @@ def test_endpoint_ignores_unknown_fields(client):
         "bucket": "test-bucket",
         "name": "my-file.txt",
         "selfLink": "https://www.googleapis.com/storage/v1/b/test-bucket/o/my-file.txt",
+        "updated": "2020-04-23T07:38:57.230Z",
         "timeFinalized": "2024-11-13T21:40:46.090Z",
     }
     event = CloudEvent(ce_attributes, payload)
@@ -65,6 +66,35 @@ def test_endpoint_ignores_unknown_fields(client):
     r = client.post("/", headers=headers, data=body)
     assert r.status_code == 200
     assert "Cloud Storage object changed: test-bucket/my-file.txt" in r.text
+    assert "2020-04-23 07:38:57" in r.text
+
+
+def test_endpoint_structured_mode(client):
+    from cloudevents.conversion import to_structured
+
+    payload = {
+        "bucket": "test-bucket",
+        "name": "my-file.txt",
+        "updated": "2020-04-23T07:38:57.230Z",
+        "timeFinalized": "2024-11-13T21:40:46.090Z",
+    }
+    event = CloudEvent(ce_attributes, payload)
+    headers, body = to_structured(event)
+
+    r = client.post("/", headers=headers, data=body)
+    assert r.status_code == 200
+    assert "Cloud Storage object changed: test-bucket/my-file.txt" in r.text
+    assert "2020-04-23 07:38:57" in r.text
+
+
+def test_structured_missing_data(client):
+    from cloudevents.conversion import to_structured
+
+    event = CloudEvent(ce_attributes, None)
+    headers, body = to_structured(event)
+
+    r = client.post("/", headers=headers, data=body)
+    assert r.status_code == 400
 
 
 def test_invalid_data(client):
