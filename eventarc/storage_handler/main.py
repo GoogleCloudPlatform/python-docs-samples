@@ -13,6 +13,7 @@
 # limitations under the License.
 
 # [START eventarc_storage_cloudevent_server]
+import json
 import os
 
 from cloudevents.http import from_http
@@ -20,6 +21,7 @@ from cloudevents.http import from_http
 from flask import Flask, request
 
 from google.events.cloud.storage import StorageObjectData
+from google.protobuf.json_format import ParseError
 
 
 app = Flask(__name__)
@@ -34,7 +36,13 @@ def index():
     # Gets the GCS bucket name from the CloudEvent data
     # Example: "storage.googleapis.com/projects/_/buckets/my-bucket"
     try:
-        storage_obj = StorageObjectData(event.data)
+        # Re-serialize to JSON so lowerCamelCase wire keys convert to
+        # snake_case fields and unknown fields (e.g. selfLink) are ignored.
+        storage_obj = StorageObjectData.from_json(
+            json.dumps(event.get_data()), ignore_unknown_fields=True
+        )
+        if not storage_obj.bucket or not storage_obj.name:
+            raise ValueError("Missing required bucket or name field")
         gcs_object = os.path.join(storage_obj.bucket, storage_obj.name)
         update_time = storage_obj.updated
         return (
@@ -42,7 +50,7 @@ def index():
             + f" updated at {update_time}",
             200,
         )
-    except ValueError as e:
+    except (ValueError, ParseError) as e:
         return (f"Failed to parse event data: {e}", 400)
 
 
