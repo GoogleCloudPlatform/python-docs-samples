@@ -20,9 +20,9 @@ from cloudevents.http import CloudEvent
 
 from google.events.cloud.storage import StorageObjectData
 
-import pytest
-
 import main
+
+import pytest
 
 
 ce_attributes = {
@@ -68,6 +68,14 @@ def test_endpoint_ignores_unknown_fields(client):
 
 def test_invalid_data(client):
     event = CloudEvent(ce_attributes, {"an_unknown_field": "some_value"})
+    headers, body = to_binary(event)
+
+    r = client.post("/", headers=headers, data=body)
+    assert r.status_code == 400
+
+
+def test_non_json_bytes_data(client):
+    event = CloudEvent(ce_attributes, b"not-json")
     headers, body = to_binary(event)
 
     r = client.post("/", headers=headers, data=body)

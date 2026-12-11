@@ -36,11 +36,16 @@ def index():
     # Gets the GCS bucket name from the CloudEvent data
     # Example: "storage.googleapis.com/projects/_/buckets/my-bucket"
     try:
-        # Re-serialize to JSON so lowerCamelCase wire keys convert to
-        # snake_case fields and unknown fields (e.g. selfLink) are ignored.
-        storage_obj = StorageObjectData.from_json(
-            json.dumps(event.get_data()), ignore_unknown_fields=True
-        )
+        data = event.get_data()
+        if data is None:
+            raise ValueError("Empty payload")
+        if isinstance(data, dict):
+            # Re-serialize so lowerCamelCase wire keys convert to snake_case
+            # fields and unknown fields (e.g. selfLink) are ignored.
+            data = json.dumps(data)
+        elif not isinstance(data, (str, bytes)):
+            raise ValueError(f"Unsupported event data type: {type(data).__name__}")
+        storage_obj = StorageObjectData.from_json(data, ignore_unknown_fields=True)
         if not storage_obj.bucket or not storage_obj.name:
             raise ValueError("Missing required bucket or name field")
         gcs_object = os.path.join(storage_obj.bucket, storage_obj.name)
