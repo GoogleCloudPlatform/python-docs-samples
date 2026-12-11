@@ -12,7 +12,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-# [START dataplex_list_aspect_types]
 from typing import List
 
 from google.cloud import dataplex_v1
@@ -42,4 +41,3 @@ if __name__ == "__main__":
     aspect_types = list_aspect_types(project_id, location)
     for aspect_type in aspect_types:
         print(f"Aspect type name: {aspect_type.name}")
-# [END dataplex_list_aspect_types]

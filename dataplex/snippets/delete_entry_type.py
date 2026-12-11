@@ -12,7 +12,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-# [START dataplex_delete_entry_type]
 from google.cloud import dataplex_v1
 
 
@@ -39,4 +38,3 @@ if __name__ == "__main__":
 
     delete_entry_type(project_id, location, entry_type_id)
     print("Successfully deleted entry type")
-# [END dataplex_delete_entry_type]
