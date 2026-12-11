@@ -58,6 +58,7 @@ def test_endpoint_ignores_unknown_fields(client):
         "name": "my-file.txt",
         "selfLink": "https://www.googleapis.com/storage/v1/b/test-bucket/o/my-file.txt",
         "updated": "2020-04-23T07:38:57.230Z",
+        # Unknown field not defined in StorageObjectData; should be ignored.
         "timeFinalized": "2024-11-13T21:40:46.090Z",
     }
     event = CloudEvent(ce_attributes, payload)
@@ -76,6 +77,7 @@ def test_endpoint_structured_mode(client):
         "bucket": "test-bucket",
         "name": "my-file.txt",
         "updated": "2020-04-23T07:38:57.230Z",
+        # Unknown field not defined in StorageObjectData; should be ignored.
         "timeFinalized": "2024-11-13T21:40:46.090Z",
     }
     event = CloudEvent(ce_attributes, payload)
