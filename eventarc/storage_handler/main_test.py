@@ -20,9 +20,9 @@ from cloudevents.http import CloudEvent
 
 from google.events.cloud.storage import StorageObjectData
 
-import pytest
-
 import main
+
+import pytest
 
 
 ce_attributes = {
@@ -52,8 +52,63 @@ def test_endpoint(client):
 # [END eventarc_testing_cloudevent]
 
 
+def test_endpoint_ignores_unknown_fields(client):
+    payload = {
+        "bucket": "test-bucket",
+        "name": "my-file.txt",
+        "selfLink": "https://www.googleapis.com/storage/v1/b/test-bucket/o/my-file.txt",
+        "updated": "2020-04-23T07:38:57.230Z",
+        # Unknown field not defined in StorageObjectData; should be ignored.
+        "timeFinalized": "2024-11-13T21:40:46.090Z",
+    }
+    event = CloudEvent(ce_attributes, payload)
+    headers, body = to_binary(event)
+
+    r = client.post("/", headers=headers, data=body)
+    assert r.status_code == 200
+    assert "Cloud Storage object changed: test-bucket/my-file.txt" in r.text
+    assert "2020-04-23 07:38:57" in r.text
+
+
+def test_endpoint_structured_mode(client):
+    from cloudevents.conversion import to_structured
+
+    payload = {
+        "bucket": "test-bucket",
+        "name": "my-file.txt",
+        "updated": "2020-04-23T07:38:57.230Z",
+        # Unknown field not defined in StorageObjectData; should be ignored.
+        "timeFinalized": "2024-11-13T21:40:46.090Z",
+    }
+    event = CloudEvent(ce_attributes, payload)
+    headers, body = to_structured(event)
+
+    r = client.post("/", headers=headers, data=body)
+    assert r.status_code == 200
+    assert "Cloud Storage object changed: test-bucket/my-file.txt" in r.text
+    assert "2020-04-23 07:38:57" in r.text
+
+
+def test_structured_missing_data(client):
+    from cloudevents.conversion import to_structured
+
+    event = CloudEvent(ce_attributes, None)
+    headers, body = to_structured(event)
+
+    r = client.post("/", headers=headers, data=body)
+    assert r.status_code == 400
+
+
 def test_invalid_data(client):
     event = CloudEvent(ce_attributes, {"an_unknown_field": "some_value"})
+    headers, body = to_binary(event)
+
+    r = client.post("/", headers=headers, data=body)
+    assert r.status_code == 400
+
+
+def test_non_json_bytes_data(client):
+    event = CloudEvent(ce_attributes, b"not-json")
     headers, body = to_binary(event)
 
     r = client.post("/", headers=headers, data=body)
