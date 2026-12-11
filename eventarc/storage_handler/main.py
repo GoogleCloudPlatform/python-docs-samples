@@ -13,15 +13,14 @@
 # limitations under the License.
 
 # [START eventarc_storage_cloudevent_server]
-import json
 import os
 
+from cloudevents.exceptions import DataUnmarshallerError
 from cloudevents.http import from_http
 
 from flask import Flask, request
 
 from google.events.cloud.storage import StorageObjectData
-from google.protobuf.json_format import ParseError
 
 
 app = Flask(__name__)
@@ -31,21 +30,17 @@ app = Flask(__name__)
 # [START eventarc_storage_cloudevent_handler]
 @app.route("/", methods=["POST"])
 def index():
-    event = from_http(request.headers, request.get_data())
-
     # Gets the GCS bucket name from the CloudEvent data
     # Example: "storage.googleapis.com/projects/_/buckets/my-bucket"
     try:
-        data = event.get_data()
-        if data is None:
-            raise ValueError("Empty payload")
-        if isinstance(data, dict):
-            # Re-serialize so lowerCamelCase wire keys convert to snake_case
-            # fields and unknown fields (e.g. timeFinalized) are ignored.
-            data = json.dumps(data)
-        elif not isinstance(data, (str, bytes)):
-            raise ValueError(f"Unsupported event data type: {type(data).__name__}")
-        storage_obj = StorageObjectData.from_json(data, ignore_unknown_fields=True)
+        event = from_http(
+            request.headers,
+            request.get_data(),
+            data_unmarshaller=lambda data: StorageObjectData.from_json(
+                data, ignore_unknown_fields=True
+            ),
+        )
+        storage_obj = event.get_data()
         if not storage_obj.bucket or not storage_obj.name:
             raise ValueError("Missing required bucket or name field")
         gcs_object = os.path.join(storage_obj.bucket, storage_obj.name)
@@ -55,7 +50,7 @@ def index():
             + f" updated at {update_time}",
             200,
         )
-    except (ValueError, ParseError) as e:
+    except (DataUnmarshallerError, ValueError) as e:
         return (f"Failed to parse event data: {e}", 400)
 
 
