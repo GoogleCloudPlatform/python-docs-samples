@@ -558,7 +558,7 @@ class Utils:
             except Exception as e:
                 logging.exception(e)
                 logging.warning(f"Current directory: {os.getcwd()}")
-                yield config
+                raise
         elif image_name:
             cmd = [
                 "gcloud",
@@ -623,7 +623,7 @@ class Utils:
                 )
             )
             response = request.execute()
-            for job in response["jobs"]:
+            for job in response.get("jobs", []):
                 yield job
 
     @staticmethod
@@ -654,7 +654,7 @@ class Utils:
             )
         )
         # If the job is not found, this throws an HttpError exception.
-        return request.execute()
+        return request.execute(num_retries=3)
 
     @staticmethod
     def dataflow_jobs_wait(
@@ -681,27 +681,21 @@ class Utils:
         )
 
         def job_is_done() -> bool:
-            try:
-                job = Utils.dataflow_jobs_get(job_id, project)
-                state = job["currentState"]
-                if state in target_states:
-                    logging.info(f"Dataflow job found with state {state}")
-                    return True
-                elif state in finish_states:
-                    raise RuntimeError(
-                        f"Dataflow job finished with state {state}, but we were expecting {target_states}\n"
-                        + Utils.dataflow_job_url(job_id, project, region)
-                    )
-                return False
-            except Exception as e:
-                logging.exception(e)
+            job = Utils.dataflow_jobs_get(job_id, project)
+            state = job["currentState"]
+            if state in target_states:
+                logging.info(f"Dataflow job found with state {state}")
+                return True
+            elif state in finish_states:
+                raise RuntimeError(
+                    f"Dataflow job finished with state {state}, but we were expecting {target_states}\n"
+                    + Utils.dataflow_job_url(job_id, project, region)
+                )
             return False
 
-        Utils.wait_until(job_is_done, timeout_sec, poll_interval_sec)
-        assert job_is_done(), (
-            f"Dataflow job is not done after {timeout_sec} seconds\n"
-            + Utils.dataflow_job_url(job_id, project, region)
-        )
+        done = Utils.wait_until(job_is_done, timeout_sec, poll_interval_sec)
+        assert done, (f"Dataflow job is not done after {timeout_sec} seconds\n"
+                       + Utils.dataflow_job_url(job_id, project, region))
 
     @staticmethod
     def dataflow_jobs_cancel(

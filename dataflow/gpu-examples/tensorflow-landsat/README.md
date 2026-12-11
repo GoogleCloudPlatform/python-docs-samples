@@ -1,8 +1,8 @@
 # Processing Landsat satellite images with GPUs
 
-[![Open in Cloud Shell](http://gstatic.com/cloudssh/images/open-btn.svg)](https://console.cloud.google.com/cloudshell/open?git_repo=https://github.com/GoogleCloudPlatform/python-docs-samples&page=editor&open_in_editor=dataflow/gpu-workers/README.md)
+[![Open in Cloud Shell](https://gstatic.com/cloudssh/images/open-btn.svg)](https://console.cloud.google.com/cloudshell/open?git_repo=https://github.com/GoogleCloudPlatform/python-docs-samples&page=editor&open_in_editor=dataflow/gpu-examples/tensorflow-landsat/README.md)
 
-📝 Tutorial: [Processing Landsat satellite images with GPUs](https://cloud.google.com/dataflow/docs/samples/satellite-images-gpus)
+📝 Tutorial: [Processing Landsat satellite images with GPUs](https://cloud.google.com/dataflow/docs/tutorials/satellite-images-gpus)
 
 ## Before you begin
 
@@ -14,10 +14,21 @@ Make sure you have followed the
 We use
 [Cloud Build](https://cloud.google.com/build)
 to build the container image for the workers and save it in
-[Container Registry](https://cloud.google.com/container-registry/).
+[Artifact Registry](https://cloud.google.com/artifact-registry).
+
+First, create an Artifact Registry Docker repository, then submit the build:
 
 ```sh
-gcloud builds submit --config build.yaml
+export REGION="us-central1"
+export REPOSITORY="tensorflow-landsat-sample"
+
+gcloud artifacts repositories create "$REPOSITORY" \
+    --repository-format=docker \
+    --location="$REGION"
+
+gcloud builds submit \
+    --config build.yaml \
+    --substitutions "_REGION=$REGION,_REPOSITORY=$REPOSITORY"
 ```
 
 ## Running the Dataflow job with GPUs
@@ -29,11 +40,11 @@ We use Cloud Build to run the [Dataflow](https://cloud.google.com/dataflow) job.
 
 ```sh
 export OUTPUT_PATH="gs://$BUCKET/samples/dataflow/landsat/output-images/"
-export REGION="us-central1"
+export TEMP_LOCATION="gs://$BUCKET/temp"
 export GPU_TYPE="nvidia-tesla-t4"
 
 gcloud builds submit \
     --config run.yaml \
-    --substitutions _OUTPUT_PATH=$OUTPUT_PATH,_REGION=$REGION,_GPU_TYPE=$GPU_TYPE \
+    --substitutions "_OUTPUT_PATH=$OUTPUT_PATH,_TEMP_LOCATION=$TEMP_LOCATION,_REGION=$REGION,_REPOSITORY=$REPOSITORY,_GPU_TYPE=$GPU_TYPE" \
     --no-source
 ```
