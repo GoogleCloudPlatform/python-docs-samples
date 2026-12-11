@@ -1,5 +1,5 @@
 protobuf==6.33.6
 functions-framework==3.10.2
-google-events==0.14.0
+google-events==0.15.0
 google-api-core==2.31.0
 cloudevents==1.12.0
