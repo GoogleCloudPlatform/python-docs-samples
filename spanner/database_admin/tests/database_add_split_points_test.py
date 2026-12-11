@@ -40,7 +40,11 @@ def test_add_split_points_success(
 
     database_add_split_points.add_split_points(PROJECT_ID, INSTANCE_ID, DATABASE_ID)
 
-    mock_client_class.return_value.add_split_points.assert_called_once()
+    client = mock_client_class.return_value
+    client.database_path.assert_called_once_with(PROJECT_ID, INSTANCE_ID, DATABASE_ID)
+    client.add_split_points.assert_called_once()
+    split_request = client.add_split_points.call_args.kwargs["request"]
+    assert split_request.database == client.database_path.return_value
     out, err = capsys.readouterr()
     assert f"Resource ID: {DATABASE_ID}" in out
     assert "Split Points Added: 3" in out
