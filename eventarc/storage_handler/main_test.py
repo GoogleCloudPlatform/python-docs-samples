@@ -57,6 +57,7 @@ def test_endpoint_ignores_unknown_fields(client):
         "bucket": "test-bucket",
         "name": "my-file.txt",
         "selfLink": "https://www.googleapis.com/storage/v1/b/test-bucket/o/my-file.txt",
+        "timeFinalized": "2024-11-13T21:40:46.090Z",
     }
     event = CloudEvent(ce_attributes, payload)
     headers, body = to_binary(event)

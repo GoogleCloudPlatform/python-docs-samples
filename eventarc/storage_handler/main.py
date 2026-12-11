@@ -41,7 +41,7 @@ def index():
             raise ValueError("Empty payload")
         if isinstance(data, dict):
             # Re-serialize so lowerCamelCase wire keys convert to snake_case
-            # fields and unknown fields (e.g. selfLink) are ignored.
+            # fields and unknown fields (e.g. timeFinalized) are ignored.
             data = json.dumps(data)
         elif not isinstance(data, (str, bytes)):
             raise ValueError(f"Unsupported event data type: {type(data).__name__}")
