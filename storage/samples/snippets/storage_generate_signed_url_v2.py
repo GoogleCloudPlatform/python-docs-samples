@@ -16,10 +16,8 @@
 
 # [START storage_generate_signed_url_v2]
 import datetime
-
 # [END storage_generate_signed_url_v2]
 import sys
-
 # [START storage_generate_signed_url_v2]
 
 from google.cloud import storage
@@ -43,11 +41,6 @@ def generate_signed_url(bucket_name, blob_name):
     bucket = storage_client.bucket(bucket_name)
     blob = bucket.blob(blob_name)
 
-    # Warning: The legacy V2 signing process isn't considered secure and lacks
-    # the security protections of V4 signing. For stronger security, use the
-    # V4 signing process
-    # (https://cloud.google.com/storage/docs/access-control/signed-urls)
-    # instead and migrate any existing V2 signed URL workflows to V4.
     url = blob.generate_signed_url(
         version="v2",
         # This URL is valid for 1 hour
