@@ -66,9 +66,9 @@ def detect_faces(path):
     print("Faces:")
 
     for face in faces:
-        print(f"anger: {likelihood_name[face.anger_likelihood]}")
-        print(f"joy: {likelihood_name[face.joy_likelihood]}")
-        print(f"surprise: {likelihood_name[face.surprise_likelihood]}")
+        print(f"headwear: {likelihood_name[face.headwear_likelihood]}")
+        print(f"under exposed: {likelihood_name[face.under_exposed_likelihood]}")
+        print(f"blurred: {likelihood_name[face.blurred_likelihood]}")
 
         vertices = [
             f"({vertex.x},{vertex.y})" for vertex in face.bounding_poly.vertices
@@ -113,9 +113,9 @@ def detect_faces_uri(uri):
     print("Faces:")
 
     for face in faces:
-        print(f"anger: {likelihood_name[face.anger_likelihood]}")
-        print(f"joy: {likelihood_name[face.joy_likelihood]}")
-        print(f"surprise: {likelihood_name[face.surprise_likelihood]}")
+        print(f"headwear: {likelihood_name[face.headwear_likelihood]}")
+        print(f"under exposed: {likelihood_name[face.under_exposed_likelihood]}")
+        print(f"blurred: {likelihood_name[face.blurred_likelihood]}")
 
         vertices = [
             f"({vertex.x},{vertex.y})" for vertex in face.bounding_poly.vertices
