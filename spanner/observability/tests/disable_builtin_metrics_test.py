@@ -25,7 +25,6 @@ from . import conftest
 PROJECT_ID = "example-project-id"
 INSTANCE_ID = "example-instance"
 DATABASE_ID = "example-db"
-DATABASE_NAME = f"projects/{PROJECT_ID}/instances/{INSTANCE_ID}/databases/{DATABASE_ID}"
 SPANNER_CLIENT = "google.cloud.spanner.Client"
 
 
@@ -36,7 +35,6 @@ def test_disable_builtin_metrics_success(
     database = (
         mock_client_class.return_value.instance.return_value.database.return_value
     )
-    database.name = DATABASE_NAME
     snapshot = database.snapshot.return_value.__enter__.return_value
     snapshot.execute_sql.return_value = [(1,)]
 
@@ -99,7 +97,6 @@ def test_disable_builtin_metrics_cli_entrypoint(
     database = (
         mock_client_class.return_value.instance.return_value.database.return_value
     )
-    database.name = DATABASE_NAME
     snapshot = database.snapshot.return_value.__enter__.return_value
     snapshot.execute_sql.return_value = [(1,)]
     monkeypatch.setattr(
