@@ -44,6 +44,15 @@ def test_create_database_success(
 
     create_database.create_database(PROJECT_ID, INSTANCE_ID, DATABASE_ID)
 
+    client = mock_client_class.return_value
+    client.instance_path.assert_called_once_with(PROJECT_ID, INSTANCE_ID)
+    client.create_database.assert_called_once()
+    request = client.create_database.call_args.kwargs["request"]
+    assert request.parent == client.instance_path.return_value
+    assert request.create_statement == f"CREATE DATABASE `{DATABASE_ID}`"
+    singers_ddl, albums_ddl = request.extra_statements
+    assert "CREATE TABLE Singers" in singers_ddl
+    assert "CREATE TABLE Albums" in albums_ddl
     out, err = capsys.readouterr()
     assert f"Resource ID: {DATABASE_ID}" in out
     assert "Database State: READY" in out
@@ -122,7 +131,8 @@ def test_create_database_cli_entrypoint(
 
 
 # Live integration test: skipped unless RUN_INTEGRATION_TESTS=true is set along with
-# GOOGLE_CLOUD_PROJECT and SPANNER_INSTANCE_ID.
+# GOOGLE_CLOUD_PROJECT, SPANNER_INSTANCE_ID, and SPANNER_DATABASE_ID (the shared test
+# configuration requires all three).
 @conftest.live_only
 def test_create_database_live(capsys: pytest.CaptureFixture[str]) -> None:
     admin = spanner_admin_database_v1.DatabaseAdminClient()
