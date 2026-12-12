@@ -22,6 +22,10 @@ from google.cloud import spanner_admin_database_v1
 def create_storing_index(project_id: str, instance_id: str, database_id: str) -> None:
     """Creates a covering secondary index with a STORING clause via DDL.
 
+    The index stores the MarketingBudget column. The create database sample does
+    not create that column; the add column sample adds it to the Albums table, so
+    run that sample first.
+
     Args:
         project_id: The Google Cloud project ID.
         instance_id: The Spanner instance ID.

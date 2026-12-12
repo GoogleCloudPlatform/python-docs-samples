@@ -41,6 +41,14 @@ def test_create_storing_index_success(
 
     create_storing_index.create_storing_index(PROJECT_ID, INSTANCE_ID, DATABASE_ID)
 
+    client = mock_client_class.return_value
+    client.database_path.assert_called_once_with(PROJECT_ID, INSTANCE_ID, DATABASE_ID)
+    client.update_database_ddl.assert_called_once()
+    request = client.update_database_ddl.call_args.kwargs["request"]
+    assert request.database == client.database_path.return_value
+    (statement,) = request.statements
+    assert "CREATE INDEX AlbumsByAlbumTitle2 ON Albums(AlbumTitle)" in statement
+    assert "STORING (MarketingBudget)" in statement
     out, err = capsys.readouterr()
     assert f"Resource ID: {DATABASE_ID}" in out
     assert "Index Name: AlbumsByAlbumTitle2" in out
@@ -114,7 +122,8 @@ def test_create_storing_index_cli_entrypoint(
 
 
 # Live integration test: skipped unless RUN_INTEGRATION_TESTS=true is set along with
-# GOOGLE_CLOUD_PROJECT and SPANNER_INSTANCE_ID.
+# GOOGLE_CLOUD_PROJECT, SPANNER_INSTANCE_ID, and SPANNER_DATABASE_ID (the shared test
+# configuration requires all three).
 @conftest.live_only
 def test_create_storing_index_live(capsys: pytest.CaptureFixture[str]) -> None:
     admin = spanner_admin_database_v1.DatabaseAdminClient()
