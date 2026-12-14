@@ -20,7 +20,7 @@ from google.cloud import agentregistry_v1
 def configure_regional_endpoint(
     endpoint: str = "agentregistry.us-central1.rep.googleapis.com",
 ) -> agentregistry_v1.AgentRegistryClient:
-    """Creates an AgentRegistryClient targeting a regional API endpoint."""
+    """Creates a client for a regional or multi-regional API endpoint."""
     options = client_options.ClientOptions(api_endpoint=endpoint)
 
     # Instantiate the client
