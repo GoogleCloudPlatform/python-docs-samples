@@ -113,7 +113,7 @@ def test_create_index_cli_entrypoint(
 
 
 # Live integration test: skipped unless RUN_INTEGRATION_TESTS=true is set along with
-# GOOGLE_CLOUD_PROJECT and SPANNER_INSTANCE_ID.
+# GOOGLE_CLOUD_PROJECT, SPANNER_INSTANCE_ID, and SPANNER_DATABASE_ID.
 @conftest.live_only
 def test_create_index_live(capsys: pytest.CaptureFixture[str]) -> None:
     admin = spanner_admin_database_v1.DatabaseAdminClient()
