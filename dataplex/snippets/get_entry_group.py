@@ -12,7 +12,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-# [START dataplex_get_entry_group]
 from google.cloud import dataplex_v1
 
 
@@ -43,4 +42,3 @@ if __name__ == "__main__":
 
     entry_group = get_entry_group(project_id, location, entry_group_id)
     print(f"Entry group retrieved successfully: {entry_group.name}")
-# [END dataplex_get_entry_group]

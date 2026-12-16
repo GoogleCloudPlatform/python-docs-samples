@@ -12,7 +12,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-# [START dataplex_list_entry_types]
 from typing import List
 
 from google.cloud import dataplex_v1
@@ -42,4 +41,3 @@ if __name__ == "__main__":
     entry_types = list_entry_types(project_id, location)
     for entry_type in entry_types:
         print(f"Entry type name: {entry_type.name}")
-# [END dataplex_list_entry_types]

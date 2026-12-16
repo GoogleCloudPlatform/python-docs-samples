@@ -20,6 +20,7 @@ from cloudevents.http import from_http
 from flask import Flask, request
 
 from google.events.cloud.storage import StorageObjectData
+from google.protobuf import json_format
 
 
 app = Flask(__name__)
@@ -34,7 +35,16 @@ def index():
     # Gets the GCS bucket name from the CloudEvent data
     # Example: "storage.googleapis.com/projects/_/buckets/my-bucket"
     try:
-        storage_obj = StorageObjectData(event.data)
+        if not isinstance(event.data, dict):
+            raise ValueError("Expected JSON object event data")
+        storage_obj = StorageObjectData()
+        json_format.ParseDict(
+            event.data,
+            StorageObjectData.pb(storage_obj),
+            ignore_unknown_fields=True,
+        )
+        if not storage_obj.bucket or not storage_obj.name:
+            raise ValueError("Missing required bucket or name field")
         gcs_object = os.path.join(storage_obj.bucket, storage_obj.name)
         update_time = storage_obj.updated
         return (
@@ -42,7 +52,7 @@ def index():
             + f" updated at {update_time}",
             200,
         )
-    except ValueError as e:
+    except (json_format.ParseError, ValueError) as e:
         return (f"Failed to parse event data: {e}", 400)
 
 

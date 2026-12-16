@@ -12,7 +12,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-# [START dataplex_list_entry_groups]
 from typing import List
 
 from google.cloud import dataplex_v1
@@ -42,4 +41,3 @@ if __name__ == "__main__":
     entry_groups = list_entry_groups(project_id, location)
     for entry_group in entry_groups:
         print(f"Entry group name: {entry_group.name}")
-# [END dataplex_list_entry_groups]

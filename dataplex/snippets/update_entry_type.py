@@ -12,7 +12,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-# [START dataplex_update_entry_type]
 from google.cloud import dataplex_v1
 
 
@@ -51,4 +50,3 @@ if __name__ == "__main__":
 
     updated_entry_type = update_entry_type(project_id, location, entry_type_id)
     print(f"Successfully updated entry type: {updated_entry_type.name}")
-# [END dataplex_update_entry_type]
