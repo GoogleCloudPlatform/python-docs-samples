@@ -26,8 +26,9 @@ def update_postgresql_dml_last_statement(
 ) -> None:
     """Executes the final PostgreSQL DML statement with last_statement=True.
 
-    Setting last_statement=True commits the transaction inline with the final
-    DML request, avoiding a separate Commit RPC round trip.
+    Setting last_statement=True marks this statement as the last one in the
+    transaction. The transaction must still be committed, and some errors
+    might not be reported until commit.
 
     Args:
         project_id: The Google Cloud project ID.
@@ -38,7 +39,7 @@ def update_postgresql_dml_last_statement(
     database = client.instance(instance_id).database(database_id)
     updated_count = 0
 
-    def update_singers(transaction: spanner_v1.Transaction) -> None:
+    def update_singers(transaction: spanner_v1.transaction.Transaction) -> None:
         nonlocal updated_count
         row_count = transaction.execute_update(
             "UPDATE Singers SET LastName = $1 WHERE SingerId = $2",
