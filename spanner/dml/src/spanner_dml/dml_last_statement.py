@@ -26,8 +26,9 @@ def update_dml_last_statement(
 ) -> None:
     """Executes the final DML statement in a transaction with last_statement=True.
 
-    Setting last_statement=True piggybacks the transaction commit onto the
-    ExecuteSql RPC, saving an extra Commit round trip.
+    Setting last_statement=True marks this statement as the last one in the
+    transaction. The transaction must still be committed, and some errors
+    might not be reported until commit.
 
     Args:
         project_id: The Google Cloud project ID.
@@ -38,7 +39,7 @@ def update_dml_last_statement(
     database = client.instance(instance_id).database(database_id)
     updated_count = 0
 
-    def update_singers(transaction: spanner_v1.Transaction) -> None:
+    def update_singers(transaction: spanner_v1.transaction.Transaction) -> None:
         nonlocal updated_count
         row_count = transaction.execute_update(
             "UPDATE Singers SET LastName = @last_name WHERE SingerId = @singer_id",
