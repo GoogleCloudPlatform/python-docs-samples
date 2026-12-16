@@ -81,13 +81,20 @@ def test_get_workflow_errors(
 
 @conftest.live_only
 def test_get_workflow_live(
-    capsys: pytest.CaptureFixture[str], my_first_workflow_id: str
+    capsys: pytest.CaptureFixture[str],
+    workflows_client: workflows_v1.WorkflowsClient,
+    my_first_workflow_id: str,
 ) -> None:
+    expected = workflows_client.get_workflow(
+        name=workflows_client.workflow_path(
+            conftest.LIVE_PROJECT_ID, conftest.LIVE_LOCATION_ID, my_first_workflow_id
+        )
+    )
+
     get_workflow.get_workflow(
         conftest.LIVE_PROJECT_ID, conftest.LIVE_LOCATION_ID, my_first_workflow_id
     )
 
     out, err = capsys.readouterr()
-    assert "Service Account: " in out
-    assert "gserviceaccount.com" in out
+    assert f"Service Account: {expected.service_account}" in out
     assert "error:" not in err
