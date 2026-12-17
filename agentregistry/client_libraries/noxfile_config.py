@@ -15,15 +15,7 @@
 # Default TEST_CONFIG_OVERRIDE for python repos.
 
 TEST_CONFIG_OVERRIDE = {
-    # You can opt out from the test for specific Python versions.
-    "ignored_versions": ["3.8", "3.9", "3.10", "3.11", "3.13"],
     # Old samples are opted out of enforcing Python type hints.
     # All new samples should feature them.
     "enforce_type_hints": True,
-    # An envvar key for determining the project id to use.
-    "gcloud_project_env": "GOOGLE_CLOUD_PROJECT",
-    # A dictionary you want to inject into your test.
-    "envs": {
-        "GOOGLE_CLOUD_LOCATION": "global",
-    },
 }

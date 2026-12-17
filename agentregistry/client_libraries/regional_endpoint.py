@@ -22,8 +22,6 @@ def configure_regional_endpoint(
 ) -> agentregistry_v1.AgentRegistryClient:
     """Creates a client for a regional or multi-regional API endpoint."""
     options = client_options.ClientOptions(api_endpoint=endpoint)
-
-    # Instantiate the client
     client = agentregistry_v1.AgentRegistryClient(client_options=options)
     return client
 # [END agentregistry_client_configure_regional_endpoint]
