@@ -1,0 +1,1 @@
+google-cloud-agentregistry==0.1.4
