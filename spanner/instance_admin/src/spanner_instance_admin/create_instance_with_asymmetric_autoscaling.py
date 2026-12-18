@@ -36,31 +36,32 @@ def create_instance_with_asymmetric_autoscaling(
     config_name = f"{parent}/instanceConfigs/nam9"
     instance_name = f"{parent}/instances/{instance_id}"
 
-    base_limits = spanner_admin_instance_v1.AutoscalingConfig.AutoscalingLimits(
+    AutoscalingConfig = spanner_admin_instance_v1.AutoscalingConfig
+    AsymmetricOption = AutoscalingConfig.AsymmetricAutoscalingOption
+
+    base_limits = AutoscalingConfig.AutoscalingLimits(
         min_nodes=1,
         max_nodes=2,
     )
-    base_targets = spanner_admin_instance_v1.AutoscalingConfig.AutoscalingTargets(
+    base_targets = AutoscalingConfig.AutoscalingTargets(
         high_priority_cpu_utilization_percent=65,
         total_cpu_utilization_percent=80,
         storage_utilization_percent=95,
     )
-    read_only_limits = spanner_admin_instance_v1.AutoscalingConfig.AutoscalingLimits(
+    read_only_limits = AutoscalingConfig.AutoscalingLimits(
         min_nodes=2,
         max_nodes=3,
     )
-    overrides = spanner_admin_instance_v1.AutoscalingConfig.AsymmetricAutoscalingOption.AutoscalingConfigOverrides(
+    overrides = AsymmetricOption.AutoscalingConfigOverrides(
         autoscaling_limits=read_only_limits,
     )
-    asymmetric_option = (
-        spanner_admin_instance_v1.AutoscalingConfig.AsymmetricAutoscalingOption(
-            replica_selection=spanner_admin_instance_v1.ReplicaSelection(
-                location="us-west1"
-            ),
-            overrides=overrides,
-        )
+    asymmetric_option = AsymmetricOption(
+        replica_selection=spanner_admin_instance_v1.ReplicaSelection(
+            location="us-west1"
+        ),
+        overrides=overrides,
     )
-    autoscaling_config = spanner_admin_instance_v1.AutoscalingConfig(
+    autoscaling_config = AutoscalingConfig(
         autoscaling_limits=base_limits,
         autoscaling_targets=base_targets,
         asymmetric_autoscaling_options=[asymmetric_option],
