@@ -13,12 +13,13 @@
 # limitations under the License.
 
 # [START spanner_get_commit_stats]
-import logging
 import sys
 
 from google.api_core import exceptions
 from google.cloud import spanner
 from google.cloud import spanner_v1
+
+import logging
 
 
 def get_commit_stats(project_id: str, instance_id: str, database_id: str) -> None:
