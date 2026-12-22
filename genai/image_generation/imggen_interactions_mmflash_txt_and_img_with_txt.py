@@ -38,7 +38,7 @@ def create_interaction() -> str:
     output_dir = "output_folder"
     os.makedirs(output_dir, exist_ok=True)
     output_path = os.path.join(output_dir, "paella-recipe.md")
-    with open(output_path, "w") as fp:
+    with open(output_path, "w", encoding="utf-8") as fp:
         image_index = 1
         for step in interaction.steps or []:
             if step.type == "model_output":
