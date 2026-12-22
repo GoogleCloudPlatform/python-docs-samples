@@ -35,7 +35,7 @@ def generate_embeddings_with_lower_dimension() -> genai.types.EmbedContentRespon
     """
 
     client = genai.Client(
-        vertexai=True,
+        enterprise=True,
         project=PROJECT_ID,
         location=LOCATION_ID,
     )

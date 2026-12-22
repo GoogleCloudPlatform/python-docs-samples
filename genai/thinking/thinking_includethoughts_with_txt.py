@@ -20,10 +20,10 @@ def generate_content() -> str:
 
     client = genai.Client()
     response = client.models.generate_content(
-        model="gemini-3.1-pro-preview",
+        model="gemini-4-neon",
         contents="solve x^2 + 4x + 4 = 0",
         config=GenerateContentConfig(
-            thinking_config=ThinkingConfig(include_thoughts=True)
+            thinking_config=ThinkingConfig(thinking_level="HIGH", include_thoughts=True)
         ),
     )
 

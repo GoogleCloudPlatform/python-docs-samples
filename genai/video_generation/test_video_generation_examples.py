@@ -24,6 +24,8 @@ from google.cloud import storage
 
 import pytest
 
+import videogen_interactions_omni_with_txt
+
 import videogen_with_first_last_frame
 
 import videogen_with_img
@@ -99,4 +101,14 @@ def test_videogen_with_edit_insert(output_gcs_uri: str) -> None:
 
 def test_videogen_with_edit_remove(output_gcs_uri: str) -> None:
     response = videogen_with_vid_edit_remove.edit_videos_remove_from_video(output_gcs_uri=output_gcs_uri)
+    assert response
+
+
+def test_videogen_interactions_omni_with_txt(
+    output_gcs_uri: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setenv("GOOGLE_CLOUD_LOCATION", "global")
+    response = videogen_interactions_omni_with_txt.create_interaction(
+        output_gcs_uri=f"{output_gcs_uri}/"
+    )
     assert response

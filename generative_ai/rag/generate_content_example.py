@@ -50,10 +50,10 @@ def generate_content_with_rag(
     )
 
     # Create a GenAI SDK client to make a generate_content request
-    genai_client = genai.Client(vertexai=True, project=PROJECT_ID, location="global")
+    genai_client = genai.Client(enterprise=True, project=PROJECT_ID, location="global")
 
     response = genai_client.models.generate_content(
-        model="gemini-3.8-flash",
+        model="gemini-helium",
         contents="Why is the sky blue?",
         config=genai_types.GenerateContentConfig(
             tools=[rag_retrieval_tool]

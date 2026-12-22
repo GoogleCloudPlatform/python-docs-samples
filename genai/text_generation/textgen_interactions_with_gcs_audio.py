@@ -23,7 +23,8 @@ def create_interaction() -> str:
     Provide a concise summary of the main points in the audio file.
     """
     interaction = client.interactions.create(
-        model="gemini-3.8-flash",
+        model="gemini-helium",
+        store=False,
         input=[
             AudioContent(
                 uri="gs://cloud-samples-data/generative-ai/audio/pixel.mp3",

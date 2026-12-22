@@ -20,12 +20,14 @@ def create_interaction() -> bool:
     client = genai.Client()
 
     interaction1 = client.interactions.create(
-        model="gemini-3.8-flash",
+        model="gemini-helium",
+        store=True,
         input="Hello",
     )
 
     stream = client.interactions.create(
-        model="gemini-3.8-flash",
+        model="gemini-helium",
+        store=True,
         previous_interaction_id=interaction1.id,
         input="Why is the sky blue?",
         stream=True,

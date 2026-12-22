@@ -19,7 +19,8 @@ def create_interaction() -> str:
 
     client = genai.Client()
     interaction = client.interactions.create(
-        model="gemini-3.8-flash",
+        model="gemini-helium",
+        store=False,
         input="How does AI work?",
     )
     print(interaction.output_text)

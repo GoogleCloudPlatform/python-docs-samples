@@ -16,7 +16,7 @@
 def generate_text(
     project_id: str,
     location: str = "us-central1",
-    model_id: str = "gemma-2-9b-it",
+    model_id: str = "gemma-4-26b-a4b-it",
     endpoint_id: str = "YOUR_ENDPOINT_ID",
 ) -> object:
     # [START generativeaionvertexai_gemini_chat_completions_streaming_self_deployed]
@@ -28,7 +28,7 @@ def generate_text(
     # TODO(developer): Update and un-comment below lines
     # project_id = "PROJECT_ID"
     # location = "us-central1"
-    # model_id = "gemma-2-9b-it"
+    # model_id = "gemma-4-26b-a4b-it"
     # endpoint_id = "YOUR_ENDPOINT_ID"
 
     # Programmatically get an access token
