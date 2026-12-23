@@ -29,9 +29,10 @@ from apache_beam.testing.util import assert_that
 import classify_wildlife_image
 import create_images_metadata_table
 import embed_wildlife_image
-import run_wildlife_inference
 
 import pytest
+
+import run_wildlife_inference
 
 
 PROJECT = os.environ.get("GOOGLE_CLOUD_PROJECT")
