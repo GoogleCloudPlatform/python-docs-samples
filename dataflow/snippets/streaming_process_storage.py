@@ -15,7 +15,8 @@
 
 # [START dataflow_streaming_process_storage]
 import argparse
-from typing import List, Optional, Tuple
+import csv
+from typing import Iterable, List, Optional, Tuple
 
 import apache_beam as beam
 from apache_beam.io import fileio
@@ -26,17 +27,27 @@ from apache_beam.transforms import window
 
 def to_gcs_path(message: PubsubMessage) -> str:
     """Builds a gs:// path from a notification's attributes."""
-    attrs = message.attributes
-    return f"gs://{attrs['bucketId']}/{attrs['objectId']}"
+    attrs = message.attributes or {}
+    return f"gs://{attrs.get('bucketId', '')}/{attrs.get('objectId', '')}"
 
 
-def parse_record(line: str) -> Tuple[str, float]:
+def parse_record(line: str) -> Iterable[Tuple[str, float]]:
     """Parses a CSV line into a (product, amount) tuple."""
-    _, product, amount = line.split(",")
-    return product, float(amount)
+    try:
+        parts = next(csv.reader([line]))
+        if len(parts) == 3:
+            yield parts[1], float(parts[2])
+    except (StopIteration, ValueError):
+        return
 
 
 def run(argv: Optional[List[str]] = None) -> None:
+    """Calculates total sales for each product from new CSV files in Cloud Storage.
+
+    Each input file must start with a header row, which the pipeline skips.
+    Every other row should have three columns: order ID, product, and amount.
+    Malformed rows are skipped so they don't stall the streaming pipeline.
+    """
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "--subscription",
@@ -60,11 +71,11 @@ def run(argv: Optional[List[str]] = None) -> None:
             )
             | "KeepNewObjects"
             >> beam.Filter(
-                lambda msg: msg.attributes.get("eventType") == "OBJECT_FINALIZE"
+                lambda msg: (msg.attributes or {}).get("eventType") == "OBJECT_FINALIZE"
             )
             | "ToPath" >> beam.Map(to_gcs_path)
             | "ReadNewFiles" >> beam.io.ReadAllFromText(skip_header_lines=1)
-            | "Parse" >> beam.Map(parse_record)
+            | "Parse" >> beam.FlatMap(parse_record)
             | "Window" >> beam.WindowInto(window.FixedWindows(60))
             | "SumByProduct" >> beam.CombinePerKey(sum)
             | "Format" >> beam.MapTuple(lambda product, total: f"{product},{total:.2f}")
