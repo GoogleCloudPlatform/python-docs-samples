@@ -33,11 +33,14 @@ SALES_CSV = """order_id,product,amount
 1004,gizmo,42.00
 """
 
-storage_client = storage.Client()
+
+@pytest.fixture(scope="session")
+def storage_client() -> storage.Client:
+    return storage.Client()
 
 
 @pytest.fixture(scope="function")
-def bucket_name() -> Iterator[str]:
+def bucket_name(storage_client: storage.Client) -> Iterator[str]:
     bucket = storage_client.create_bucket(f"test-bucket-{uuid.uuid4()}")
     try:
         yield bucket.name
@@ -80,7 +83,9 @@ def fake_notifications(bucket_name: str) -> TestStream:
     )
 
 
-def test_streaming_process_storage(bucket_name: str) -> None:
+def test_streaming_process_storage(
+    storage_client: storage.Client, bucket_name: str
+) -> None:
     bucket = storage_client.bucket(bucket_name)
     bucket.blob("input/sales.csv").upload_from_string(SALES_CSV)
 
