@@ -66,6 +66,8 @@ def embed_wildlife_image(project_id: str, image_gcs_uri: str) -> None:
         print(f"Embedding Dimensions: {len(values)}")
         print("Model: gemini-embedding-2")
         print(f"Sample Vector Values: {preview}")
+
+
 # [END googlegenaisdk_wildlife_embed_image]
 
 
@@ -81,9 +83,7 @@ if __name__ == "__main__":
     )
     parser.add_argument(
         "--image-gcs-uri",
-        default=(
-            "gs://public-datasets-lila/wcs-unzipped/animals/0036/0072.jpg"
-        ),
+        default=("gs://public-datasets-lila/wcs-unzipped/animals/0036/0072.jpg"),
         help="Cloud Storage URI of the camera trap JPEG image.",
     )
     args = parser.parse_args()
