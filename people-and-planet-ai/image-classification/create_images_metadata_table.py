@@ -67,12 +67,9 @@ class _ExtractMetadataFn(beam.DoFn):
                 metadata = json.load(metadata_file)
 
         categories = {
-            category["id"]: category["name"]
-            for category in metadata["categories"]
+            category["id"]: category["name"] for category in metadata["categories"]
         }
-        file_names = {
-            image["id"]: image["file_name"] for image in metadata["images"]
-        }
+        file_names = {image["id"]: image["file_name"] for image in metadata["images"]}
 
         for annotation in metadata["annotations"]:
             category_id = annotation["category_id"]
@@ -140,6 +137,8 @@ def create_images_metadata_table(
         print(f"BigQuery Dataset: {bigquery_dataset}")
         print(f"BigQuery Table: {bigquery_table}")
         print(f"Metadata Archive: {METADATA_URL}")
+
+
 # [END dataflow_wildlife_ingest_metadata]
 
 

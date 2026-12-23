@@ -25,11 +25,15 @@ import zipfile
 import apache_beam as beam
 from apache_beam.ml.inference.base import RunInference
 from apache_beam.testing.util import assert_that
+
 import classify_wildlife_image
 import create_images_metadata_table
 import embed_wildlife_image
+
 import pytest
+
 import run_wildlife_inference
+
 
 PROJECT = os.environ.get("GOOGLE_CLOUD_PROJECT")
 if not PROJECT:
@@ -136,9 +140,7 @@ def test_beam_run_inference_with_gemini_model_handler() -> None:
         {"category": "tapirus indicus", "file_name": "animals/0036/0072.jpg"},
         {"category": "tapirus indicus", "file_name": "animals/0036/0072.jpg"},
     ]
-    handler = run_wildlife_inference.GeminiWildlifeModelHandler(
-        project_id=PROJECT
-    )
+    handler = run_wildlife_inference.GeminiWildlifeModelHandler(project_id=PROJECT)
 
     def _verify_predictions(actual: Iterable[dict[str, Any]]) -> None:
         results = list(actual)
