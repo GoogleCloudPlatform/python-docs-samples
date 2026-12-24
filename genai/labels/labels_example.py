@@ -19,8 +19,8 @@ import os
 from google import genai
 
 PROJECT_ID = os.getenv("GOOGLE_CLOUD_PROJECT")
-LOCATION = os.getenv("LOCATION_ID")
-GEMINI_MODEL = os.getenv("GEMINI_MODEL_ID", "gemini-3.8-flash")
+LOCATION = os.getenv("LOCATION_ID", "global")
+GEMINI_MODEL = os.getenv("GEMINI_MODEL_ID", "gemini-helium")
 
 
 def generate_content() -> genai.types.GenerateContentResponse:

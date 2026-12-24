@@ -13,8 +13,14 @@
 # limitations under the License.
 
 import labels_example
+import labels_interactions_example
 
 
 def test_set_labels() -> None:
     response = labels_example.generate_content()
     assert response.text
+
+
+def test_set_labels_interactions() -> None:
+    interaction = labels_interactions_example.create_interaction()
+    assert interaction.output_text

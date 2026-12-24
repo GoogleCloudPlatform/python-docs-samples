@@ -53,7 +53,7 @@ def create_with_checkpoints(output_gcs_uri: str) -> str:
     )
 
     tuning_job = client.tunings.tune(
-        base_model="gemini-3.5-flash",
+        base_model="gemini-3.8-flash",
         training_dataset=training_dataset,
         config=CreateTuningJobConfig(
             tuned_model_display_name="Example tuning job",

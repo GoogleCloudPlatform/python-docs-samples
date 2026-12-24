@@ -88,7 +88,8 @@ def create_interaction() -> str:
     """
 
     interaction = client.interactions.create(
-        model="gemini-3.8-flash",
+        model="gemini-helium",
+        store=False,
         system_instruction=system_instruction,
         input=[
             ImageContent(

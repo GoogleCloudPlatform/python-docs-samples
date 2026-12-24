@@ -26,7 +26,7 @@ def generate_content() -> str:
     video = "https://www.youtube.com/watch?v=rjoMZyxncUI"
 
     response = client.models.generate_content(
-        model="gemini-nano-banana-2.1",
+        model="gemini-nano-banana-3",
         contents=[
             Part.from_uri(
                 file_uri=video,

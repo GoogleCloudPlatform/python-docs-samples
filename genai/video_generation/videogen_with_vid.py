@@ -25,7 +25,7 @@ def generate_videos_from_video(output_gcs_uri: str) -> str:
     # output_gcs_uri = "gs://your-bucket/your-prefix"
 
     operation = client.models.generate_videos(
-        model="veo-3.1-generate-preview",
+        model="veo-3.1-generate-001",
         prompt="a butterfly flies in and lands on the flower",
         video=Video(
             uri="gs://cloud-samples-data/generative-ai/video/flower.mp4",

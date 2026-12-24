@@ -102,7 +102,7 @@ def generate_content() -> str:
     image_uri = "https://storage.googleapis.com/generativeai-downloads/images/socks.jpg"
 
     response = client.models.generate_content(
-        model="gemini-3.8-flash",
+        model="gemini-helium",
         contents=[
             Part.from_uri(
                 file_uri=image_uri,

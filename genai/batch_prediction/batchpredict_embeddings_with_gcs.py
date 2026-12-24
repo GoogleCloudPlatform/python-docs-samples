@@ -26,9 +26,10 @@ def generate_content(output_uri: str) -> str:
 
     # See the documentation: https://googleapis.github.io/python-genai/genai.html#genai.batches.Batches.create
     job = client.batches.create(
-        model="text-embedding-005",
-        # Source link: https://storage.cloud.google.com/cloud-samples-data/generative-ai/embeddings/embeddings_input.jsonl
-        src="gs://cloud-samples-data/generative-ai/embeddings/embeddings_input.jsonl",
+        model="gemini-embedding-001",
+        # TODO(developer): Replace with a JSONL file where each line has the format:
+        # {"request": {"content": {"parts": [{"text": "..."}]}}}
+        src="gs://your-bucket/your-input.jsonl",
         config=CreateBatchJobConfig(dest=output_uri),
     )
     print(f"Job name: {job.name}")

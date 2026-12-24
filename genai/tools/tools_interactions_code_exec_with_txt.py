@@ -19,10 +19,11 @@ def create_interaction() -> str:
     from google.genai.interactions import CodeExecution
 
     client = genai.Client()
-    model_id = "gemini-3.8-flash"
+    model_id = "gemini-helium"
 
     interaction = client.interactions.create(
         model=model_id,
+        store=False,
         input="Calculate 20th fibonacci number. Then find the nearest palindrome to it.",
         tools=[CodeExecution()],
     )

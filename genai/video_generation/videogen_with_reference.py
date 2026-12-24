@@ -25,7 +25,7 @@ def generate_videos_from_reference(output_gcs_uri: str) -> str:
     # output_gcs_uri = "gs://your-bucket/your-prefix"
 
     operation = client.models.generate_videos(
-        model="veo-3.1-generate-preview",
+        model="veo-3.1-generate-001",
         prompt="A person walks in carrying a vase full of flowers and places the vase on a kitchen table.",
         config=GenerateVideosConfig(
             reference_images=[
