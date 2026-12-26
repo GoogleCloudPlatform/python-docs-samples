@@ -35,8 +35,7 @@ def test_event_driven_aws_transfer(
     aws_source_bucket: str,
     destination_bucket: Bucket,
     sqs_queue_arn: str,
-    aws_access_key_id: str,
-    aws_secret_access_key: str,
+    aws_transfer_role_arn: str,
 ):
     event_driven_aws_transfer.create_event_driven_aws_transfer(
         project_id=project_id,
@@ -44,8 +43,7 @@ def test_event_driven_aws_transfer(
         source_s3_bucket=aws_source_bucket,
         sink_gcs_bucket=destination_bucket.name,
         sqs_queue_arn=sqs_queue_arn,
-        aws_access_key_id=aws_access_key_id,
-        aws_secret_access_key=aws_secret_access_key,
+        aws_role_arn=aws_transfer_role_arn,
     )
 
     out, _ = capsys.readouterr()

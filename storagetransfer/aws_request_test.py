@@ -36,8 +36,7 @@ def test_aws_request(
     capsys,
     project_id: str,
     aws_source_bucket: str,
-    aws_access_key_id: str,
-    aws_secret_access_key: str,
+    aws_transfer_role_arn: str,
     destination_bucket: Bucket,
     job_description_unique: str,
 ):
@@ -45,8 +44,7 @@ def test_aws_request(
         project_id=project_id,
         description=job_description_unique,
         source_bucket=aws_source_bucket,
-        aws_access_key_id=aws_access_key_id,
-        aws_secret_access_key=aws_secret_access_key,
+        aws_role_arn=aws_transfer_role_arn,
         sink_bucket=destination_bucket.name,
     )
 
@@ -61,8 +59,7 @@ def test_aws_request_apiary(
     capsys,
     project_id: str,
     aws_source_bucket: str,
-    aws_access_key_id: str,
-    aws_secret_access_key: str,
+    aws_transfer_role_arn: str,
     destination_bucket: Bucket,
     job_description_unique: str,
 ):
@@ -72,8 +69,7 @@ def test_aws_request_apiary(
         start_date=datetime.datetime.utcnow(),
         start_time=datetime.datetime.utcnow(),
         source_bucket=aws_source_bucket,
-        access_key_id=aws_access_key_id,
-        secret_access_key=aws_secret_access_key,
+        role_arn=aws_transfer_role_arn,
         sink_bucket=destination_bucket.name,
     )
 

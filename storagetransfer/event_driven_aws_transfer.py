@@ -31,8 +31,7 @@ def create_event_driven_aws_transfer(
     source_s3_bucket: str,
     sink_gcs_bucket: str,
     sqs_queue_arn: str,
-    aws_access_key_id: str,
-    aws_secret_access_key: str,
+    aws_role_arn: str,
 ):
     """Create an event driven transfer between two GCS buckets that tracks an AWS SQS queue"""
 
@@ -53,11 +52,11 @@ def create_event_driven_aws_transfer(
     # The ARN of the SQS queue to subscribe to
     # pubsub_id = 'arn:aws:sqs:us-east-1:1234567891011:s3-notification-queue'
 
-    # AWS Access Key ID. Should be accessed via environment variable for security purposes.
-    # aws_access_key_id = 'AKIA...'
-
-    # AWS Secret Access Key. Should be accessed via environment variable for security purposes.
-    # aws_secret_access_key = 'HEAoMK2.../...ku8'
+    # The ARN of the AWS IAM role that Storage Transfer Service assumes to access
+    # your AWS resources. The role must trust your project's Storage Transfer
+    # Service service agent. See
+    # https://cloud.google.com/storage-transfer/docs/source-amazon-s3#federated_identity
+    # aws_role_arn = 'arn:aws:iam::123456789012:role/my-transfer-role'
 
     transfer_job_request = storage_transfer.CreateTransferJobRequest(
         {
@@ -68,10 +67,7 @@ def create_event_driven_aws_transfer(
                 "transfer_spec": {
                     "aws_s3_data_source": {
                         "bucket_name": source_s3_bucket,
-                        "aws_access_key": {
-                            "access_key_id": aws_access_key_id,
-                            "secret_access_key": aws_secret_access_key,
-                        },
+                        "role_arn": aws_role_arn,
                     },
                     "gcs_data_sink": {
                         "bucket_name": sink_gcs_bucket,
@@ -113,6 +109,11 @@ if __name__ == "__main__":
     parser.add_argument(
         "--sqs-queue-arn",
         help="The ARN of the AWS SQS queue to track",
+        required=True,
+    )
+    parser.add_argument(
+        "--aws-role-arn",
+        help="ARN of the AWS IAM role that Storage Transfer Service assumes",
         required=True,
     )
 

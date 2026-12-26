@@ -118,32 +118,27 @@ To run this sample:
 
     $ python aws_request.py
 
-    usage: aws_request.py [-h]
-                          description project_id start_date start_time
-                          source_bucket access_key_id secret_access_key
-                          sink_bucket
+    usage: aws_request.py [-h] --project-id PROJECT_ID [--description DESCRIPTION]
+                          --source-bucket SOURCE_BUCKET
+                          --aws-role-arn AWS_ROLE_ARN --sink-bucket SINK_BUCKET
 
-    Command-line sample that creates a one-time transfer from Amazon S3 to
-    Google Cloud Storage.
+    Command-line sample that creates a one-time transfer from Amazon S3 to Google
+    Cloud Storage.
 
-    This sample is used on this page:
-
-        https://cloud.google.com/storage/transfer/create-transfer
-
-    For more information, see README.md.
-
-    positional arguments:
-      description        Transfer description.
-      project_id         Your Google Cloud project ID.
-      start_date         Date YYYY/MM/DD.
-      start_time         UTC Time (24hr) HH:MM:SS.
-      source_bucket      AWS source bucket name.
-      access_key_id      Your AWS access key id.
-      secret_access_key  Your AWS secret access key.
-      sink_bucket        GCS sink bucket name.
-
-    optional arguments:
-      -h, --help         show this help message and exit
+    options:
+      -h, --help            show this help message and exit
+      --project-id PROJECT_ID
+                            The ID of the Google Cloud Platform Project that owns
+                            the job
+      --description DESCRIPTION
+                            A useful description for your transfer job
+      --source-bucket SOURCE_BUCKET
+                            AWS S3 source bucket name
+      --aws-role-arn AWS_ROLE_ARN
+                            ARN of the AWS IAM role that Storage Transfer Service
+                            assumes
+      --sink-bucket SINK_BUCKET
+                            Google Cloud Storage destination bucket name
 
 
 

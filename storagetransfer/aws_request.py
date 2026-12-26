@@ -32,8 +32,7 @@ def create_one_time_aws_transfer(
     project_id: str,
     description: str,
     source_bucket: str,
-    aws_access_key_id: str,
-    aws_secret_access_key: str,
+    aws_role_arn: str,
     sink_bucket: str,
 ):
     """Creates a one-time transfer job from Amazon S3 to Google Cloud
@@ -50,11 +49,11 @@ def create_one_time_aws_transfer(
     # AWS S3 source bucket name
     # source_bucket = 'my-s3-source-bucket'
 
-    # AWS Access Key ID
-    # aws_access_key_id = 'AKIA...'
-
-    # AWS Secret Access Key
-    # aws_secret_access_key = 'HEAoMK2.../...ku8'
+    # The ARN of the AWS IAM role that Storage Transfer Service assumes to access
+    # your AWS resources. The role must trust your project's Storage Transfer
+    # Service service agent. See
+    # https://cloud.google.com/storage-transfer/docs/source-amazon-s3#federated_identity
+    # aws_role_arn = 'arn:aws:iam::123456789012:role/my-transfer-role'
 
     # Google Cloud Storage destination bucket name
     # sink_bucket = 'my-gcs-destination-bucket'
@@ -77,10 +76,7 @@ def create_one_time_aws_transfer(
                 "transfer_spec": {
                     "aws_s3_data_source": {
                         "bucket_name": source_bucket,
-                        "aws_access_key": {
-                            "access_key_id": aws_access_key_id,
-                            "secret_access_key": aws_secret_access_key,
-                        },
+                        "role_arn": aws_role_arn,
                     },
                     "gcs_data_sink": {
                         "bucket_name": sink_bucket,
@@ -111,9 +107,10 @@ if __name__ == "__main__":
     parser.add_argument(
         "--source-bucket", help="AWS S3 source bucket name", required=True
     )
-    parser.add_argument("--aws-access-key-id", help="AWS access key ID", required=True)
     parser.add_argument(
-        "--aws-secret-access-key", help="AWS secret access key", required=True
+        "--aws-role-arn",
+        help="ARN of the AWS IAM role that Storage Transfer Service assumes",
+        required=True,
     )
     parser.add_argument(
         "--sink-bucket",
