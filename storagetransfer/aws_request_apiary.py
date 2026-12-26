@@ -37,8 +37,7 @@ def main(
     start_date,
     start_time,
     source_bucket,
-    access_key_id,
-    secret_access_key,
+    role_arn,
     sink_bucket,
 ):
     """Create a one-time transfer from Amazon S3 to Google Cloud Storage."""
@@ -69,10 +68,7 @@ def main(
         "transferSpec": {
             "awsS3DataSource": {
                 "bucketName": source_bucket,
-                "awsAccessKey": {
-                    "accessKeyId": access_key_id,
-                    "secretAccessKey": secret_access_key,
-                },
+                "roleArn": role_arn,
             },
             "gcsDataSink": {"bucketName": sink_bucket},
         },
@@ -94,8 +90,10 @@ if __name__ == "__main__":
     parser.add_argument("start_date", help="Date YYYY/MM/DD.")
     parser.add_argument("start_time", help="UTC Time (24hr) HH:MM:SS.")
     parser.add_argument("source_bucket", help="AWS source bucket name.")
-    parser.add_argument("access_key_id", help="Your AWS access key id.")
-    parser.add_argument("secret_access_key", help="Your AWS secret access key.")
+    parser.add_argument(
+        "role_arn",
+        help="ARN of the AWS IAM role that Storage Transfer Service assumes.",
+    )
     parser.add_argument("sink_bucket", help="GCS sink bucket name.")
 
     args = parser.parse_args()
@@ -108,7 +106,6 @@ if __name__ == "__main__":
         start_date,
         start_time,
         args.source_bucket,
-        args.access_key_id,
-        args.secret_access_key,
+        args.role_arn,
         args.sink_bucket,
     )
