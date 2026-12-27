@@ -99,6 +99,10 @@ Generative AI interactions. See the [Tools documentation](https://cloud.google.c
 Provides examples of generating videos using text & images input modalities. See the
 [Video Generation documentation](https://cloud.google.com/vertex-ai/generative-ai/docs/video/generate-videos) for details.
 
+## Additional Resources
+
+- [Gemini by Example](https://geminibyexample.com) - Annotated, runnable Python examples covering the Google Gen AI SDK (`google-genai`) and Interactions API.
+
 ## Contributing
 
 Contributions are welcome! See the [Contributing Guide](https://github.com/GoogleCloudPlatform/python-docs-samples/blob/main/CONTRIBUTING.md).
