@@ -366,7 +366,7 @@ protobuf==6.33.6
     #   grpc-google-iam-v1
     #   grpcio-status
     #   proto-plus
-pyarrow==25.0.1
+pyarrow==26.0.1
     # via apache-beam
 pyasn1==0.6.5
     # via
