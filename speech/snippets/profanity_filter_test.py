@@ -18,7 +18,7 @@ from google.api_core.retry import Retry
 from google.cloud import speech
 import pytest
 
-import profanity_filter
+import profanity_filter  # noqa: I100
 
 
 @Retry()

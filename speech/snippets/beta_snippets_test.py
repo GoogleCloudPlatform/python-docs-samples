@@ -18,7 +18,7 @@ from google.api_core.retry import Retry
 from google.cloud import speech_v1p1beta1 as speech
 import pytest
 
-from beta_snippets import (
+from beta_snippets import (  # noqa: I100
     transcribe_file_with_auto_punctuation,
     transcribe_file_with_diarization,
     transcribe_file_with_enhanced_model,

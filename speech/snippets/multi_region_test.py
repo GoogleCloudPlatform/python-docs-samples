@@ -16,7 +16,7 @@ from google.api_core.retry import Retry
 from google.cloud import speech
 import pytest
 
-import multi_region
+import multi_region  # noqa: I100
 
 
 @Retry()
