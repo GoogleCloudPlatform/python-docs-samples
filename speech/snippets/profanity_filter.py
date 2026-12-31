@@ -26,7 +26,7 @@ def sync_recognize_with_profanity_filter_gcs(audio_uri: str) -> RecognizeRespons
     Args:
         audio_uri (str): The Cloud Storage URI of the input audio, e.g., gs://[BUCKET]/[FILE]
     Returns:
-        cloud_speech.RecognizeResponse: The full response object which includes the transcription results.
+        speech.RecognizeResponse: The full response object which includes the transcription results.
     """
     # Define the audio source
     audio = {"uri": audio_uri}
@@ -46,7 +46,7 @@ def sync_recognize_with_profanity_filter_gcs(audio_uri: str) -> RecognizeRespons
         alternative = result.alternatives[0]
         print(f"Transcript: {alternative.transcript}")
 
-    return response.results
+    return response
 
 
 # [END speech_recognize_with_profanity_filter_gcs]

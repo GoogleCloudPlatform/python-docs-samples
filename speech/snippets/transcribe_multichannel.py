@@ -26,7 +26,7 @@ def transcribe_file_with_multichannel(audio_file: str) -> speech.RecognizeRespon
         audio_file (str): Path to the local audio file to be transcribed.
             Example: "resources/multi.wav"
     Returns:
-         cloud_speech.RecognizeResponse: The full response object which includes the transcription results.
+        speech.RecognizeResponse: The full response object which includes the transcription results.
     """
     client = speech.SpeechClient()
 
@@ -52,7 +52,7 @@ def transcribe_file_with_multichannel(audio_file: str) -> speech.RecognizeRespon
         print(f"Transcript: {alternative.transcript}")
         print(f"Channel Tag: {result.channel_tag}")
 
-    return result
+    return response
     # [END speech_transcribe_multichannel]
 
 
@@ -88,7 +88,7 @@ def transcribe_gcs_with_multichannel(audio_uri: str) -> speech.RecognizeResponse
         print(f"Transcript: {alternative.transcript}")
         print(f"Channel Tag: {result.channel_tag}")
 
-    return result
+    return response
     # [END speech_transcribe_multichannel_gcs]
 
 

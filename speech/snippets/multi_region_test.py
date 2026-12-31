@@ -13,7 +13,7 @@
 # limitations under the License.
 
 from google.api_core.retry import Retry
-
+from google.cloud import speech
 import pytest
 
 import multi_region
@@ -21,7 +21,8 @@ import multi_region
 
 @Retry()
 def test_multi_region(capsys: pytest.CaptureFixture) -> None:
-    result = multi_region.sync_recognize_with_multi_region_gcs()
+    response = multi_region.sync_recognize_with_multi_region_gcs()
     out, _ = capsys.readouterr()
     assert "Transcript: how old is the Brooklyn Bridge" in out
-    assert result is not None
+    assert isinstance(response, speech.RecognizeResponse)
+    assert response.results

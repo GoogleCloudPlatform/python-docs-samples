@@ -21,7 +21,7 @@ batch processing.
 from google.cloud import speech
 
 
-def transcribe_file(audio_file: str) -> speech.RecognizeResponse:
+def transcribe_file(audio_file: str) -> speech.LongRunningRecognizeResponse:
     """Transcribe the given audio file asynchronously.
     Args:
         audio_file (str): Path to the local audio file to be transcribed.

@@ -61,7 +61,7 @@ def transcribe_file_with_enhanced_model() -> speech.RecognizeResponse:
         print(f"First alternative of result {i}")
         print(f"Transcript: {alternative.transcript}")
 
-    return response.results
+    return response
     # [END speech_transcribe_enhanced_model_beta]
 
 
@@ -112,7 +112,7 @@ def transcribe_file_with_metadata() -> speech.RecognizeResponse:
         print(f"First alternative of result {i}")
         print(f"Transcript: {alternative.transcript}")
 
-    return response.results
+    return response
     # [END speech_transcribe_recognition_metadata_beta]
 
 
@@ -145,11 +145,11 @@ def transcribe_file_with_auto_punctuation() -> speech.RecognizeResponse:
         print(f"First alternative of result {i}")
         print(f"Transcript: {alternative.transcript}")
 
-    return response.results
+    return response
     # [END speech_transcribe_auto_punctuation_beta]
 
 
-def transcribe_file_with_diarization() -> speech.RecognizeResponse:
+def transcribe_file_with_diarization() -> speech.SpeechRecognitionResult:
     """Transcribe the given audio file synchronously with diarization."""
     # [START speech_transcribe_diarization_beta]
     from google.cloud import speech_v1p1beta1 as speech
@@ -227,7 +227,7 @@ def transcribe_file_with_multichannel() -> speech.RecognizeResponse:
         print(f"Transcript: {alternative.transcript}")
         print(f"Channel Tag: {result.channel_tag}")
 
-    return response.results
+    return response
     # [END speech_transcribe_multichannel_beta]
 
 
@@ -265,7 +265,7 @@ def transcribe_file_with_multilanguage() -> speech.RecognizeResponse:
         print(f"First alternative of result {i}: {alternative}")
         print(f"Transcript: {alternative.transcript}")
 
-    return response.results
+    return response
     # [END speech_transcribe_multilanguage_beta]
 
 
@@ -304,7 +304,7 @@ def transcribe_file_with_word_level_confidence() -> speech.RecognizeResponse:
             )
         )
 
-    return response.results
+    return response
     # [END speech_transcribe_word_level_confidence_beta]
 
 
@@ -340,7 +340,7 @@ def transcribe_file_with_spoken_punctuation_end_emojis() -> speech.RecognizeResp
         print(f"First alternative of result {i}")
         print(f"Transcript: {alternative.transcript}")
 
-    return response.results
+    return response
     # [END speech_transcribe_spoken_punctuation_emojis_beta]
 
 
