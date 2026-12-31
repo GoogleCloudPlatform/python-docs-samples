@@ -63,14 +63,14 @@ def transcribe_file_with_word_time_offsets(
 # [START speech_transcribe_async_word_time_offsets_gcs]
 def transcribe_gcs_with_word_time_offsets(
     audio_uri: str,
-) -> speech.RecognizeResponse:
+) -> speech.LongRunningRecognizeResponse:
     """Transcribe the given audio file asynchronously and output the word time
     offsets.
     Args:
         audio_uri (str): The Google Cloud Storage URI of the input audio file.
             E.g., gs://[BUCKET]/[FILE]
     Returns:
-        speech.RecognizeResponse: The response containing the transcription results with word time offsets.
+        speech.LongRunningRecognizeResponse: The response containing the transcription results with word time offsets.
     """
     from google.cloud import speech
 
@@ -87,9 +87,9 @@ def transcribe_gcs_with_word_time_offsets(
     operation = client.long_running_recognize(config=config, audio=audio)
 
     print("Waiting for operation to complete...")
-    result = operation.result(timeout=90)
+    response = operation.result(timeout=90)
 
-    for result in result.results:
+    for result in response.results:
         alternative = result.alternatives[0]
         print(f"Transcript: {alternative.transcript}")
         print(f"Confidence: {alternative.confidence}")
@@ -103,7 +103,7 @@ def transcribe_gcs_with_word_time_offsets(
                 f"Word: {word}, start_time: {start_time.total_seconds()}, end_time: {end_time.total_seconds()}"
             )
 
-    return result
+    return response
 
 
 # [END speech_transcribe_async_word_time_offsets_gcs]

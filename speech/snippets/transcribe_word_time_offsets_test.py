@@ -16,6 +16,7 @@ import os
 import re
 
 from google.api_core.retry import Retry
+from google.cloud import speech
 import pytest
 
 import transcribe_word_time_offsets
@@ -50,4 +51,5 @@ def test_transcribe_gcs_with_word_time_offsets(capsys: pytest.CaptureFixture) ->
     time = float(match.group(1))
 
     assert time > 0
-    assert result is not None
+    assert isinstance(result, speech.LongRunningRecognizeResponse)
+    assert result.results
