@@ -28,6 +28,13 @@ def test_synthesize_text(capsys):
     assert statinfo.st_size > 0
 
 
+def test_synthesize_text_with_argument(capsys):
+    synthesize_text.synthesize_text("Good morning.")
+    out, err = capsys.readouterr()
+
+    assert "Audio content written to file" in out
+
+
 def test_synthesize_ssml(capsys):
     synthesize_text.synthesize_ssml()
     out, err = capsys.readouterr()
@@ -35,3 +42,10 @@ def test_synthesize_ssml(capsys):
     assert "Audio content written to file" in out
     statinfo = os.stat("output.mp3")
     assert statinfo.st_size > 0
+
+
+def test_synthesize_ssml_with_argument(capsys):
+    synthesize_text.synthesize_ssml("<speak>Good morning.</speak>")
+    out, err = capsys.readouterr()
+
+    assert "Audio content written to file" in out

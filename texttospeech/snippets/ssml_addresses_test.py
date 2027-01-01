@@ -16,7 +16,7 @@
 
 import os
 
-from ssml_addresses import ssml_to_audio, text_to_ssml
+from ssml_addresses import main, ssml_to_audio, text_to_ssml
 
 
 def test_text_to_ssml(capsys):
@@ -45,3 +45,15 @@ def test_ssml_to_audio(capsys):
 
     # Delete MP3 test file
     os.remove("test_example.mp3")
+
+
+def test_main(capsys):
+    main()
+    out, err = capsys.readouterr()
+
+    # Assert the audio is saved under the name passed by main()
+    assert "Audio content written to file resources/example.mp3" in out
+    assert os.path.isfile("resources/example.mp3")
+
+    # Delete MP3 test file
+    os.remove("resources/example.mp3")

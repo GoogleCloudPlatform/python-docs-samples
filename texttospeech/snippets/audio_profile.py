@@ -26,13 +26,14 @@ import argparse
 
 # [START tts_synthesize_text_audio_profile]
 # [START tts_synthesize_text_audio_profile_beta]
-def synthesize_text_with_audio_profile():
+def synthesize_text_with_audio_profile(
+    text: str = "hello",
+    output: str = "output.mp3",
+    effects_profile_id: str = "telephony-class-application",
+) -> None:
     """Synthesizes speech from the input string of text."""
     from google.cloud import texttospeech
 
-    text = "hello"
-    output = "output.mp3"
-    effects_profile_id = "telephony-class-application"
     client = texttospeech.TextToSpeechClient()
 
     input_text = texttospeech.SynthesisInput(text=text)
@@ -66,10 +67,14 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(
         description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
     )
-    parser.add_argument("--output", help="The output mp3 file.")
-    parser.add_argument("--text", help="The text from which to synthesize speech.")
+    parser.add_argument("--output", default="output.mp3", help="The output mp3 file.")
     parser.add_argument(
-        "--effects_profile_id", help="The audio effects profile id to be applied."
+        "--text", default="hello", help="The text from which to synthesize speech."
+    )
+    parser.add_argument(
+        "--effects_profile_id",
+        default="telephony-class-application",
+        help="The audio effects profile id to be applied.",
     )
 
     args = parser.parse_args()

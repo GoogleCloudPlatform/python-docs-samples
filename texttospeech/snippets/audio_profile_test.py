@@ -31,3 +31,14 @@ def test_audio_profile(capsys):
     assert ('Audio content written to file "%s"' % OUTPUT) in out
     assert os.path.exists(OUTPUT)
     os.remove(OUTPUT)
+
+
+def test_audio_profile_with_arguments(capsys, tmp_path):
+    output = tmp_path / "custom.mp3"
+    audio_profile.synthesize_text_with_audio_profile(
+        "Good morning.", str(output), "handset-class-device"
+    )
+    out, err = capsys.readouterr()
+
+    assert f'Audio content written to file "{output}"' in out
+    assert output.stat().st_size > 0
