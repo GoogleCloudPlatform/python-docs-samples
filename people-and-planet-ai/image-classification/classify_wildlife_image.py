@@ -61,9 +61,7 @@ def classify_wildlife_image(
         mime_type=mime_type or "image/jpeg",
     )
     habitat_prefix = (
-        f"Camera trap habitat region: {habitat_region}. "
-        if habitat_region
-        else ""
+        f"Camera trap habitat region: {habitat_region}. " if habitat_region else ""
     )
     prompt = (
         f"{habitat_prefix}"
@@ -104,6 +102,8 @@ def classify_wildlife_image(
         print(f"Juvenile Present: {observation.juvenile_present}")
         print(f"Species: {observation.species_scientific_name}")
         print(f"Taxon Family: {observation.taxon_family}")
+
+
 # [END googlegenaisdk_wildlife_classify_image]
 
 
@@ -119,9 +119,7 @@ if __name__ == "__main__":
     )
     parser.add_argument(
         "--image-gcs-uri",
-        default=(
-            "gs://public-datasets-lila/wcs-unzipped/animals/0036/0072.jpg"
-        ),
+        default=("gs://public-datasets-lila/wcs-unzipped/animals/0036/0072.jpg"),
         help="Cloud Storage URI of the camera trap JPEG image.",
     )
     parser.add_argument(

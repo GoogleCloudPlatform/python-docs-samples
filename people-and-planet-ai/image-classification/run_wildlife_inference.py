@@ -55,9 +55,7 @@ class GeminiWildlifeModelHandler(
         self._project_id = project_id
 
     def load_model(self) -> genai.Client:
-        return genai.Client(
-            vertexai=True, project=self._project_id, location="global"
-        )
+        return genai.Client(vertexai=True, project=self._project_id, location="global")
 
     def run_inference(
         self,
@@ -166,11 +164,8 @@ def run_wildlife_inference(
                 >> beam.combiners.Sample.FixedSizePerKey(max_images_per_class)
                 | "DropKey" >> beam.Values()
                 | "FilterMinImages"
-                >> beam.Filter(
-                    lambda sample: len(sample) >= min_images_per_class
-                )
-                | "FlattenSampledRows"
-                >> beam.FlatMap(lambda sample: sample)
+                >> beam.Filter(lambda sample: len(sample) >= min_images_per_class)
+                | "FlattenSampledRows" >> beam.FlatMap(lambda sample: sample)
                 | "ReshuffleSampledRows" >> beam.Reshuffle()
                 | "RunGeminiInference" >> RunInference(model_handler)
                 | "WritePredictionsToBigQuery"
@@ -196,6 +191,8 @@ def run_wildlife_inference(
         print(f"Max Images Per Class: {max_images_per_class}")
         print(f"Min Images Per Class: {min_images_per_class}")
         print(f"Source Table: {source_spec}")
+
+
 # [END dataflow_wildlife_run_inference]
 
 
