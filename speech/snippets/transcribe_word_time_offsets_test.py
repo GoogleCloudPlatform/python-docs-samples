@@ -93,12 +93,12 @@ def test_transcribe_gcs_with_word_time_offsets_multiple_results() -> None:
             ),
         ]
     )
-    mock_operation = mock.MagicMock()
-    mock_operation.result.return_value = expected_response
-    mock_client = mock.MagicMock()
-    mock_client.long_running_recognize.return_value = mock_operation
-
-    with mock.patch("google.cloud.speech.SpeechClient", return_value=mock_client):
+    with mock.patch(
+        "google.cloud.speech.SpeechClient", autospec=True
+    ) as mock_client_cls:
+        mock_client_cls.return_value.long_running_recognize.return_value.result.return_value = (
+            expected_response
+        )
         response = transcribe_word_time_offsets.transcribe_gcs_with_word_time_offsets(
             "gs://python-docs-samples-tests/speech/audio.flac"
         )

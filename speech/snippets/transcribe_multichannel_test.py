@@ -66,10 +66,10 @@ def test_transcribe_multichannel_returns_full_response() -> None:
             ),
         ]
     )
-    mock_client = mock.MagicMock()
-    mock_client.recognize.return_value = expected_response
-
-    with mock.patch("google.cloud.speech.SpeechClient", return_value=mock_client):
+    with mock.patch(
+        "google.cloud.speech.SpeechClient", autospec=True
+    ) as mock_client_cls:
+        mock_client_cls.return_value.recognize.return_value = expected_response
         file_response = transcribe_file_with_multichannel(
             os.path.join(RESOURCES, "multi.wav")
         )
@@ -89,10 +89,11 @@ def test_transcribe_multichannel_returns_full_response() -> None:
 
 def test_transcribe_multichannel_empty_results() -> None:
     empty_response = speech.RecognizeResponse(results=[])
-    mock_client = mock.MagicMock()
-    mock_client.recognize.return_value = empty_response
 
-    with mock.patch("google.cloud.speech.SpeechClient", return_value=mock_client):
+    with mock.patch(
+        "google.cloud.speech.SpeechClient", autospec=True
+    ) as mock_client_cls:
+        mock_client_cls.return_value.recognize.return_value = empty_response
         file_response = transcribe_file_with_multichannel(
             os.path.join(RESOURCES, "multi.wav")
         )
