@@ -16,6 +16,7 @@ import uuid
 
 from google.api_core.retry import Retry
 from google.cloud import storage
+from google.cloud.speech_v1 import types
 import pytest
 
 import speech_to_storage_beta
@@ -35,12 +36,13 @@ language_code = "en-US"
 def test_export_transcript_to_storage_beta(
     bucket: storage.Bucket, capsys: pytest.CaptureFixture
 ) -> None:
-    results = speech_to_storage_beta.export_transcript_to_storage_beta(
+    response = speech_to_storage_beta.export_transcript_to_storage_beta(
         INPUT_STORAGE_URI,
         BUCKET_NAME,
         BUCKET_PREFIX,
     )
-    assert len(results) > 0
+    assert isinstance(response, types.LongRunningRecognizeResponse)
+    assert len(response.results) > 0
 
 
 @pytest.fixture

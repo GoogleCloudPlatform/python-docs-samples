@@ -16,6 +16,7 @@ import os
 import re
 
 from google.api_core.retry import Retry
+from google.cloud import speech
 import pytest
 
 import transcribe_model_selection
@@ -26,16 +27,18 @@ RESOURCES = os.path.join(os.path.dirname(__file__), "resources")
 @Retry()
 def test_transcribe_model_selection_file(capsys: pytest.CaptureFixture) -> None:
     response = transcribe_model_selection.transcribe_model_selection()
-    out, err = capsys.readouterr()
+    out, _ = capsys.readouterr()
 
     assert re.search(r"the weather outside is sunny", out, re.DOTALL | re.I)
-    assert response is not None
+    assert isinstance(response, speech.RecognizeResponse)
+    assert response.results
 
 
 @Retry()
 def test_transcribe_model_selection_gcs(capsys: pytest.CaptureFixture) -> None:
     response = transcribe_model_selection.transcribe_model_selection_gcs()
-    out, err = capsys.readouterr()
+    out, _ = capsys.readouterr()
 
     assert re.search(r"the weather outside is sunny", out, re.DOTALL | re.I)
-    assert response is not None
+    assert isinstance(response, speech.LongRunningRecognizeResponse)
+    assert response.results

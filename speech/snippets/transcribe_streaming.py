@@ -19,7 +19,7 @@ from google.cloud import speech
 
 
 # [START speech_transcribe_streaming]
-def transcribe_streaming(stream_file: str) -> speech.RecognitionConfig:
+def transcribe_streaming(stream_file: str) -> None:
     """Streams transcription of the given audio file using Google Cloud Speech-to-Text API.
     Args:
         stream_file (str): Path to the local audio file to be transcribed.

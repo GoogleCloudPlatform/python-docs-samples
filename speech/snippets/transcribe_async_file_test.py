@@ -15,6 +15,7 @@ import os
 import re
 
 from google.api_core.retry import Retry
+from google.cloud import speech
 import pytest
 
 import transcribe_async_file
@@ -24,8 +25,11 @@ RESOURCES = os.path.join(os.path.dirname(__file__), "resources")
 
 @Retry()
 def test_transcribe(capsys: pytest.CaptureFixture) -> None:
-    result = transcribe_async_file.transcribe_file(os.path.join(RESOURCES, "audio.raw"))
-    out, err = capsys.readouterr()
+    response = transcribe_async_file.transcribe_file(
+        os.path.join(RESOURCES, "audio.raw")
+    )
+    out, _ = capsys.readouterr()
 
     assert re.search(r"how old is the Brooklyn Bridge", out, re.DOTALL | re.I)
-    assert result is not None
+    assert isinstance(response, speech.LongRunningRecognizeResponse)
+    assert response.results

@@ -12,8 +12,10 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
+from datetime import timedelta
 import os
 import re
+from unittest import mock
 
 from google.api_core.retry import Retry
 from google.cloud import speech
@@ -36,7 +38,8 @@ def test_transcribe_file_with_word_time_offsets(capsys: pytest.CaptureFixture) -
     time = float(match.group(1))
 
     assert time > 0
-    assert result is not None
+    assert isinstance(result, speech.RecognizeResponse)
+    assert result.results
 
 
 @Retry()
@@ -53,3 +56,57 @@ def test_transcribe_gcs_with_word_time_offsets(capsys: pytest.CaptureFixture) ->
     assert time > 0
     assert isinstance(result, speech.LongRunningRecognizeResponse)
     assert result.results
+
+
+def test_transcribe_gcs_with_word_time_offsets_multiple_results() -> None:
+    expected_response = speech.LongRunningRecognizeResponse(
+        results=[
+            speech.SpeechRecognitionResult(
+                alternatives=[
+                    speech.SpeechRecognitionAlternative(
+                        transcript="first segment",
+                        confidence=0.95,
+                        words=[
+                            speech.WordInfo(
+                                word="first",
+                                start_time=timedelta(seconds=0),
+                                end_time=timedelta(seconds=1),
+                            )
+                        ],
+                    )
+                ]
+            ),
+            speech.SpeechRecognitionResult(
+                alternatives=[
+                    speech.SpeechRecognitionAlternative(
+                        transcript="second segment",
+                        confidence=0.92,
+                        words=[
+                            speech.WordInfo(
+                                word="second",
+                                start_time=timedelta(seconds=1),
+                                end_time=timedelta(seconds=2),
+                            )
+                        ],
+                    )
+                ]
+            ),
+        ]
+    )
+    with mock.patch(
+        "google.cloud.speech.SpeechClient", autospec=True
+    ) as mock_client_cls:
+        mock_client_cls.return_value.long_running_recognize.return_value.result.return_value = (
+            expected_response
+        )
+        response = transcribe_word_time_offsets.transcribe_gcs_with_word_time_offsets(
+            "gs://python-docs-samples-tests/speech/audio.flac"
+        )
+
+    assert response is expected_response
+    assert isinstance(response, speech.LongRunningRecognizeResponse)
+    assert len(response.results) == 2
+    assert [r.alternatives[0].transcript for r in response.results] == [
+        "first segment",
+        "second segment",
+    ]

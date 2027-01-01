@@ -55,11 +55,11 @@ def transcribe_model_selection() -> speech.RecognizeResponse:
     return response
 
 
-def transcribe_model_selection_gcs() -> speech.RecognizeResponse:
-    """Transcribe the given audio file synchronously with the selected model.
+def transcribe_model_selection_gcs() -> speech.LongRunningRecognizeResponse:
+    """Transcribe the given audio file asynchronously with the selected model.
     List of possible models: https://cloud.google.com/speech-to-text/docs/transcription-model
     Returns:
-        speech.RecognizeResponse: The response containing the transcription results.
+        speech.LongRunningRecognizeResponse: The response containing the transcription results.
     """
     # [START speech_transcribe_model_selection_gcs]
     from google.cloud import speech
