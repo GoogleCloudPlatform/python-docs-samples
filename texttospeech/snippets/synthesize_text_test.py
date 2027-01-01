@@ -28,11 +28,14 @@ def test_synthesize_text(capsys):
     assert statinfo.st_size > 0
 
 
-def test_synthesize_text_with_argument(capsys):
+def test_synthesize_text_with_argument(capsys, monkeypatch, tmp_path):
+    # Write the output file to a temporary directory
+    monkeypatch.chdir(tmp_path)
     synthesize_text.synthesize_text("Good morning.")
     out, err = capsys.readouterr()
 
     assert "Audio content written to file" in out
+    assert os.stat("output.mp3").st_size > 0
 
 
 def test_synthesize_ssml(capsys):
@@ -44,8 +47,11 @@ def test_synthesize_ssml(capsys):
     assert statinfo.st_size > 0
 
 
-def test_synthesize_ssml_with_argument(capsys):
+def test_synthesize_ssml_with_argument(capsys, monkeypatch, tmp_path):
+    # Write the output file to a temporary directory
+    monkeypatch.chdir(tmp_path)
     synthesize_text.synthesize_ssml("<speak>Good morning.</speak>")
     out, err = capsys.readouterr()
 
     assert "Audio content written to file" in out
+    assert os.stat("output.mp3").st_size > 0
