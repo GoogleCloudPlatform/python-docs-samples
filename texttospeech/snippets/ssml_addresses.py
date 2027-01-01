@@ -24,7 +24,7 @@ from google.cloud import texttospeech
 
 
 # [START tts_ssml_address_audio]
-def ssml_to_audio(ssml_text: str) -> None:
+def ssml_to_audio(ssml_text: str, outfile: str = "test_example.mp3") -> None:
     """
     Generates SSML text from plaintext.
     Given a string of SSML text and an output file name, this function
@@ -34,6 +34,7 @@ def ssml_to_audio(ssml_text: str) -> None:
 
     Args:
         ssml_text: string of SSML text
+        outfile: name of the file under which to save the audio output
     """
 
     # Instantiates a client
@@ -60,9 +61,9 @@ def ssml_to_audio(ssml_text: str) -> None:
     )
 
     # Writes the synthetic audio to the output file.
-    with open("test_example.mp3", "wb") as out:
+    with open(outfile, "wb") as out:
         out.write(response.audio_content)
-        print("Audio content written to file " + "test_example.mp3")
+        print("Audio content written to file " + outfile)
     # [END tts_ssml_address_audio]
 
 

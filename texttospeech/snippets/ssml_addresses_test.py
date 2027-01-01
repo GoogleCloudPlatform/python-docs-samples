@@ -15,8 +15,9 @@
 #
 
 import os
+import shutil
 
-from ssml_addresses import ssml_to_audio, text_to_ssml
+from ssml_addresses import main, ssml_to_audio, text_to_ssml
 
 
 def test_text_to_ssml(capsys):
@@ -45,3 +46,17 @@ def test_ssml_to_audio(capsys):
 
     # Delete MP3 test file
     os.remove("test_example.mp3")
+
+
+def test_main(capsys, monkeypatch, tmp_path):
+    # main() uses relative paths, so run it in a temporary directory
+    (tmp_path / "resources").mkdir()
+    shutil.copy("resources/example.txt", tmp_path / "resources")
+    monkeypatch.chdir(tmp_path)
+
+    main()
+    out, err = capsys.readouterr()
+
+    # Assert the audio is saved under the name passed by main()
+    assert "Audio content written to file resources/example.mp3" in out
+    assert os.stat("resources/example.mp3").st_size > 0

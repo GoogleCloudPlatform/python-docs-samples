@@ -25,11 +25,10 @@ import argparse
 
 
 # [START tts_synthesize_text]
-def synthesize_text():
+def synthesize_text(text: str = "Hello there.") -> None:
     """Synthesizes speech from the input string of text."""
     from google.cloud import texttospeech
 
-    text = "Hello there."
     client = texttospeech.TextToSpeechClient()
 
     input_text = texttospeech.SynthesisInput(text=text)
@@ -61,7 +60,7 @@ def synthesize_text():
 
 
 # [START tts_synthesize_ssml]
-def synthesize_ssml():
+def synthesize_ssml(ssml: str = "<speak>Hello there.</speak>") -> None:
     """Synthesizes speech from the input string of ssml.
 
     Note: ssml must be well-formed according to:
@@ -70,7 +69,6 @@ def synthesize_ssml():
     """
     from google.cloud import texttospeech
 
-    ssml = "<speak>Hello there.</speak>"
     client = texttospeech.TextToSpeechClient()
 
     input_text = texttospeech.SynthesisInput(ssml=ssml)
