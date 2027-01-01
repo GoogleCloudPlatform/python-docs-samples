@@ -22,10 +22,16 @@ import uuid
 
 from azure.storage.blob import BlobServiceClient, ContainerClient
 import boto3
+from google.auth.transport.requests import Request
 from google.cloud import pubsub_v1, secretmanager, storage, storage_transfer
 from google.cloud.storage_transfer import TransferJob
+from google.oauth2 import id_token
 
 import pytest
+
+# The audience of the Google ID tokens sent to AWS. Must match the
+# accounts.google.com:oaud condition in the setup role's trust policy.
+AWS_TOKEN_AUDIENCE = "StorageTransfer"
 
 
 @pytest.fixture(scope="module")
@@ -57,50 +63,38 @@ def retrieve_from_secret_manager(name: str):
     return response.payload.data.decode("UTF-8")
 
 
-def aws_parse_and_cache_secret_json(payload: str, secret_cache):
+def aws_role_arns(secret_cache):
     """
-    Decodes a JSON string in AWS AccessKey JSON format.
-    Supports both single-key "AccessKey" and JSON with props.
+    Returns the ARNs of the AWS IAM roles used by the tests.
 
-    ``payload`` examples:
-    - ``{"AccessKey": {"AccessKeyId": "", "SecretAccessKey": ""}``
-    - ``{"AccessKeyId": "", "SecretAccessKey": ""}``
+    ``setup`` is assumed by the tests to create and delete AWS resources.
+    ``transfer`` is assumed by Storage Transfer Service to read them.
+
+    The secret is JSON with these props:
+    ``{"SetupRoleArn": "", "TransferRoleArn": ""}``
     """
 
-    secret = json.loads(payload)
-
-    # normalize to props as keys
-    if secret.get("AccessKey"):
-        secret = secret.get("AccessKey")
-
-    secret_cache["aws"] = {
-        "aws_access_key_id": secret["AccessKeyId"],
-        "aws_secret_access_key": secret["SecretAccessKey"],
-    }
-
-    return secret_cache["aws"]
-
-
-def aws_key_pair(secret_cache):
     if secret_cache["aws"]:
         return secret_cache["aws"]
 
-    sts_aws_secret = os.environ.get("STS_AWS_SECRET")
-    if sts_aws_secret:
-        return aws_parse_and_cache_secret_json(sts_aws_secret, secret_cache)
+    payload = os.environ.get("STS_AWS_SECRET")
+    secret_name = os.environ.get("STS_AWS_SECRET_NAME")
+    if not payload and secret_name:
+        payload = retrieve_from_secret_manager(secret_name)
 
-    sts_aws_secret_name = os.environ.get("STS_AWS_SECRET_NAME")
-    if sts_aws_secret_name:
-        res = retrieve_from_secret_manager(sts_aws_secret_name)
-        return aws_parse_and_cache_secret_json(res, secret_cache)
+    if payload:
+        secret = json.loads(payload)
+        secret_cache["aws"] = {
+            "setup": secret["SetupRoleArn"],
+            "transfer": secret["TransferRoleArn"],
+        }
+    else:
+        secret_cache["aws"] = {
+            "setup": os.environ["STS_AWS_SETUP_ROLE_ARN"],
+            "transfer": os.environ["STS_AWS_TRANSFER_ROLE_ARN"],
+        }
 
-    aws_access_key_id = os.environ.get("AWS_ACCESS_KEY_ID")
-    aws_secret_access_key = os.environ.get("AWS_SECRET_ACCESS_KEY")
-
-    return {
-        "aws_access_key_id": aws_access_key_id,
-        "aws_secret_access_key": aws_secret_access_key,
-    }
+    return secret_cache["aws"]
 
 
 def azure_parse_and_cache_secret_json(payload: str, secret_cache):
@@ -142,13 +136,30 @@ def azure_credentials(secret_cache):
 
 
 @pytest.fixture
-def aws_access_key_id(secret_cache):
-    yield aws_key_pair(secret_cache)["aws_access_key_id"]
+def aws_transfer_role_arn(secret_cache):
+    yield aws_role_arns(secret_cache)["transfer"]
 
 
 @pytest.fixture
-def aws_secret_access_key(secret_cache):
-    yield aws_key_pair(secret_cache)["aws_secret_access_key"]
+def aws_session(secret_cache):
+    """
+    Yields a boto3 session with short-lived AWS credentials, obtained by
+    exchanging a Google ID token. No AWS access keys are needed.
+    """
+
+    token = id_token.fetch_id_token(Request(), AWS_TOKEN_AUDIENCE)
+    sts_client = boto3.client("sts", region_name="us-east-1")
+    credentials = sts_client.assume_role_with_web_identity(
+        RoleArn=aws_role_arns(secret_cache)["setup"],
+        RoleSessionName="python-docs-samples",
+        WebIdentityToken=token,
+    )["Credentials"]
+
+    yield boto3.Session(
+        aws_access_key_id=credentials["AccessKeyId"],
+        aws_secret_access_key=credentials["SecretAccessKey"],
+        aws_session_token=credentials["SessionToken"],
+    )
 
 
 @pytest.fixture
@@ -218,14 +229,14 @@ def job_description_unique(project_id: str):
 
 
 @pytest.fixture
-def aws_source_bucket(bucket_name: str, secret_cache):
+def aws_source_bucket(bucket_name: str, aws_session: boto3.Session):
     """
     Creates an S3 bucket for testing. Empties and auto-deletes after
     tests are ran.
     """
 
-    s3_client = boto3.client("s3", **aws_key_pair(secret_cache))
-    s3_resource = boto3.resource("s3", **aws_key_pair(secret_cache))
+    s3_client = aws_session.client("s3")
+    s3_resource = aws_session.resource("s3")
 
     try:
         s3_client.create_bucket(Bucket=bucket_name)
@@ -398,11 +409,11 @@ def pubsub_id(project_id: str):
 
 
 @pytest.fixture
-def sqs_queue_arn(secret_cache):
+def sqs_queue_arn(aws_session: boto3.Session):
     """
     Yields an AWS SQS queue ARN. Deletes it afterwards.
     """
-    sqs = boto3.resource("sqs", **aws_key_pair(secret_cache), region_name="us-west-1")
+    sqs = aws_session.resource("sqs", region_name="us-west-1")
     queue_name = f"sqs-sts-queue-{uuid.uuid4()}"
     queue = sqs.create_queue(QueueName=queue_name)
 
