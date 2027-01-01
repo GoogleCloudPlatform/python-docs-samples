@@ -38,7 +38,7 @@ pip install -r requirements.txt
 
 ## Samples
 
-* [Hello World](v2/helloworld/)
+* [Hello World](helloworld/)
 * [Logging & Monitoring](v2/log/)
 * [Pub/Sub functions](v2/pubsub/)
 
