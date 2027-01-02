@@ -22,13 +22,10 @@ build-backend = "setuptools.build_meta"
 name = "spanner-observability-samples"
 version = "0.0.0"
 requires-python = ">=3.13"
-dependencies = [
-    "google-api-core==2.44.0",
-    "google-cloud-spanner==3.72.0",
-    "opentelemetry-api==1.45.2",
-    "opentelemetry-exporter-gcp-trace==1.15.0",
-    "opentelemetry-exporter-otlp-proto-grpc==1.45.2",
-    "opentelemetry-sdk==1.45.2",
-]
+# Dependencies are pinned in requirements.txt, the single source of truth.
+dynamic = ["dependencies"]
 # PyPI rejects uploads with this classifier.
 classifiers = ["Private :: Do Not Upload"]
+
+[tool.setuptools.dynamic]
+dependencies = {file = ["requirements.txt"]}
