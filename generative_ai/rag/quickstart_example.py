@@ -20,7 +20,7 @@ from agentplatform import types
 from google.genai import types as genai_types
 
 PROJECT_ID = os.getenv("GOOGLE_CLOUD_PROJECT")
-MODEL_ID = os.getenv("MODEL_ID", "gemini-3.8-flash")
+MODEL_ID = os.getenv("MODEL_ID", "gemini-helium")
 
 
 def quickstart(
@@ -38,7 +38,7 @@ def quickstart(
 
     # TODO(developer): Update and un-comment below lines
     # PROJECT_ID = "your-project-id"
-    # MODEL_ID = "gemini-3.8-flash"
+    # MODEL_ID = "gemini-helium"
     # display_name = "test_corpus"
     # gcs_path = "gs://my_bucket/my_files_dir/*"
 
@@ -120,7 +120,7 @@ def quickstart(
     # Call generate_content with the tool using the GenAI SDK
 
     # Create a GenAI SDK client
-    genai_client = genai.Client(vertexai=True, project=PROJECT_ID, location="global")
+    genai_client = genai.Client(enterprise=True, project=PROJECT_ID, location="global")
 
     response = genai_client.models.generate_content(
         model=MODEL_ID,

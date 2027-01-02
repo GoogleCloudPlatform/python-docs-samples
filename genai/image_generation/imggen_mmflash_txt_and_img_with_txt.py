@@ -23,7 +23,7 @@ def generate_content() -> int:
     client = genai.Client()
 
     response = client.models.generate_content(
-        model="gemini-nano-banana-2.1",
+        model="gemini-nano-banana-3",
         contents="Generate an illustrated recipe for paella. Create images to go alongside the text as you generate the recipe.",
         config=GenerateContentConfig(response_modalities=["TEXT", "IMAGE"]),
     )

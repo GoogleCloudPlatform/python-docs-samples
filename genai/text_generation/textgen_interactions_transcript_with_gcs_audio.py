@@ -24,7 +24,8 @@ def create_interaction() -> str:
     Use speaker A, speaker B, etc. to identify speakers.
     """
     interaction = client.interactions.create(
-        model="gemini-3.8-flash",
+        model="gemini-helium",
+        store=False,
         input=[
             AudioContent(
                 uri="gs://cloud-samples-data/generative-ai/audio/pixel.mp3",

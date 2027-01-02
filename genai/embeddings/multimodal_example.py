@@ -32,7 +32,7 @@ def get_image_video_text_embeddings() -> genai.types.EmbedContentResponse:
     """Generates multimodal embeddings from image, video, and text using the google-genai SDK."""
 
     client = genai.Client(
-        vertexai=True,
+        enterprise=True,
         project=PROJECT_ID,
         location=LOCATION_ID,
     )

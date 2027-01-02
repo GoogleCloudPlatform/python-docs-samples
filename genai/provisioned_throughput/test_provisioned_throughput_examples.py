@@ -18,6 +18,7 @@
 
 import os
 
+import provisionedthroughput_interactions_with_txt
 import provisionedthroughput_with_txt
 
 os.environ["GOOGLE_GENAI_USE_ENTERPRISE"] = "True"
@@ -28,4 +29,9 @@ os.environ["GOOGLE_CLOUD_LOCATION"] = "global"
 
 def test_provisionedthroughput_with_txt() -> None:
     response = provisionedthroughput_with_txt.generate_content()
+    assert response
+
+
+def test_provisionedthroughput_interactions_with_txt() -> None:
+    response = provisionedthroughput_interactions_with_txt.create_interaction()
     assert response

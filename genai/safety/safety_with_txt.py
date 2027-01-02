@@ -54,7 +54,7 @@ def generate_content() -> GenerateContentResponse:
     ]
 
     response = client.models.generate_content(
-        model="gemini-3.8-flash",
+        model="gemini-helium",
         contents=prompt,
         config=GenerateContentConfig(
             system_instruction=system_instruction,

@@ -21,7 +21,8 @@ def create_interaction() -> str:
     client = genai.Client()
 
     interaction = client.interactions.create(
-        model="gemini-3.8-flash",
+        model="gemini-helium",
+        store=False,
         input="When is the next total solar eclipse in the United States?",
         tools=[GoogleSearch()],
     )

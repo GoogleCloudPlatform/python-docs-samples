@@ -20,7 +20,7 @@ def generate_content() -> str:
     # TODO(developer): Update below line
     API_KEY = "YOUR_API_KEY"
 
-    client = genai.Client(vertexai=True, api_key=API_KEY)
+    client = genai.Client(enterprise=True, api_key=API_KEY)
 
     response = client.models.generate_content(
         model="gemini-3.8-flash",

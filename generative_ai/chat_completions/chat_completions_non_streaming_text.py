@@ -35,7 +35,7 @@ def generate_text(project_id: str, location: str = "global") -> object:
     )
 
     response = client.chat.completions.create(
-        model="google/gemini-3.8-flash",
+        model="google/gemini-helium",
         messages=[{"role": "user", "content": "Why is the sky blue?"}],
     )
 

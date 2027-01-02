@@ -20,7 +20,7 @@ from google.cloud import aiplatform
 # TODO (Developer) set the following environment variables.
 PROJECT_ID = os.getenv("PROJECT_ID")
 LOCATION_ID = os.getenv("LOCATION_ID", "us-central1")
-MODEL_NAME = os.getenv("MODEL_NAME", "text-embedding-004")
+MODEL_NAME = os.getenv("MODEL_NAME", "text-embedding-005")
 # A storage bucket: gs://your-bucket-name/embedding-tuning-output
 OUTPUT_URI = os.getenv("OUTPUT_DIR")
 

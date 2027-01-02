@@ -25,7 +25,7 @@ def generate_content() -> str:
     client = genai.Client()
 
     response = client.models.generate_content(
-        model="gemini-nano-banana-2.1",
+        model="gemini-nano-banana-3",
         contents="Generate a high-contrast, grainy black and white street photography shot.",
         config=GenerateContentConfig(
             response_modalities=["IMAGE"],

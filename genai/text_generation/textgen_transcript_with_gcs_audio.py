@@ -24,7 +24,7 @@ def generate_content() -> str:
     Use speaker A, speaker B, etc. to identify speakers.
     """
     response = client.models.generate_content(
-        model="gemini-3.8-flash",
+        model="gemini-helium",
         contents=[
             prompt,
             Part.from_uri(

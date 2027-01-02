@@ -26,7 +26,7 @@ def generate_content() -> str:
     image = Image.open("test_resources/example-image-eiffel-tower.png")
 
     response = client.models.generate_content(
-        model="gemini-nano-banana-2.1",
+        model="gemini-nano-banana-3",
         contents=[image, "Edit this image to make it look like a cartoon."],
         config=GenerateContentConfig(response_modalities=["IMAGE"]),
     )

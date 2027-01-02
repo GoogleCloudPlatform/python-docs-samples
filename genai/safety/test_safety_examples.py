@@ -18,6 +18,7 @@
 
 import os
 
+import safety_interactions_with_txt
 import safety_with_txt
 
 
@@ -29,4 +30,9 @@ os.environ["GOOGLE_CLOUD_LOCATION"] = "global"  # "us-central1"
 
 def test_safety_with_txt() -> None:
     response = safety_with_txt.generate_content()
+    assert response
+
+
+def test_safety_interactions_with_txt() -> None:
+    response = safety_interactions_with_txt.create_interaction()
     assert response

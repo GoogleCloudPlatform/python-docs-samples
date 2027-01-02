@@ -19,7 +19,7 @@ def create_interaction() -> str:
     from google.genai.interactions import DocumentContent, TextContent
 
     client = genai.Client()
-    model_id = "gemini-3.8-flash"
+    model_id = "gemini-helium"
 
     prompt = """
     You are a highly skilled document summarization specialist.
@@ -29,6 +29,7 @@ def create_interaction() -> str:
 
     interaction = client.interactions.create(
         model=model_id,
+        store=False,
         input=[
             DocumentContent(
                 uri="gs://cloud-samples-data/generative-ai/pdf/1706.03762v7.pdf",

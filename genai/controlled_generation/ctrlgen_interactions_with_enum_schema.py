@@ -20,7 +20,8 @@ def create_interaction() -> str:
 
     client = genai.Client()
     interaction = client.interactions.create(
-        model="gemini-3.8-flash",
+        model="gemini-helium",
+        store=False,
         input="What type of instrument is an oboe?",
         response_format=TextResponseFormat(
             mime_type="text/x.enum",

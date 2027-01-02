@@ -51,7 +51,8 @@ def create_interaction() -> str:
 
     client = genai.Client()
     interaction = client.interactions.create(
-        model="gemini-3.8-flash",
+        model="gemini-helium",
+        store=False,
         input=prompt,
         response_format=TextResponseFormat(
             mime_type="application/json",

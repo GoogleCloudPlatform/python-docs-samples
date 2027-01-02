@@ -38,7 +38,7 @@ def test_api_key_example(mock_genai_client: MagicMock) -> None:
 
     response = api_key_example.generate_content()
 
-    mock_genai_client.assert_called_once_with(vertexai=True, api_key="YOUR_API_KEY")
+    mock_genai_client.assert_called_once_with(enterprise=True, api_key="YOUR_API_KEY")
     mock_genai_client.return_value.models.generate_content.assert_called_once_with(
         model="gemini-3.8-flash",
         contents="Explain bubble sort to me.",

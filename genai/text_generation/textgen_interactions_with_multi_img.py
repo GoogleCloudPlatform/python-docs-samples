@@ -30,7 +30,8 @@ def create_interaction() -> str:
     local_file_img_b64 = base64.b64encode(local_file_img_bytes).decode("utf-8")
 
     interaction = client.interactions.create(
-        model="gemini-3.8-flash",
+        model="gemini-helium",
+        store=False,
         input=[
             TextContent(text="Generate a list of all the objects contained in both images."),
             ImageContent(

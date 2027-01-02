@@ -16,16 +16,19 @@
 def create_interaction() -> str:
     # [START googlegenaisdk_interactions_textgen_config_with_txt]
     from google import genai
-    from google.genai.interactions import GenerationConfig
+    from google.genai.interactions import GenerationConfig, TextResponseFormat
 
     client = genai.Client()
     interaction = client.interactions.create(
-        model="gemini-3.8-flash",
+        model="gemini-helium",
+        store=False,
         input="Why is the sky blue?",
         generation_config=GenerationConfig(
             max_output_tokens=500,
         ),
-        response_mime_type="application/json",
+        response_format=TextResponseFormat(
+            mime_type="application/json",
+        ),
     )
     print(interaction.output_text)
     # Example response:

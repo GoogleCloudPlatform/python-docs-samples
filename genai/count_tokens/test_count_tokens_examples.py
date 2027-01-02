@@ -19,6 +19,7 @@
 import os
 
 import counttoken_compute_with_txt
+import counttoken_interactions_resp_with_txt
 import counttoken_localtokenizer_compute_with_txt
 import counttoken_localtokenizer_with_txt
 import counttoken_resp_with_txt
@@ -37,6 +38,10 @@ def test_counttoken_compute_with_txt() -> None:
 
 def test_counttoken_resp_with_txt() -> None:
     assert counttoken_resp_with_txt.count_tokens_example()
+
+
+def test_counttoken_interactions_resp_with_txt() -> None:
+    assert counttoken_interactions_resp_with_txt.create_interaction()
 
 
 def test_counttoken_with_txt() -> None:

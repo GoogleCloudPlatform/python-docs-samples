@@ -35,6 +35,7 @@ import textgen_interactions_with_gcs_audio
 import textgen_interactions_with_local_video
 import textgen_interactions_with_multi_img
 import textgen_interactions_with_multi_local_img
+import textgen_interactions_with_mute_video
 import textgen_interactions_with_pdf
 import textgen_interactions_with_txt
 import textgen_interactions_with_txt_img
@@ -226,6 +227,11 @@ def test_textgen_interactions_with_gcs_audio() -> None:
 
 def test_textgen_interactions_transcript_with_gcs_audio() -> None:
     response = textgen_interactions_transcript_with_gcs_audio.create_interaction()
+    assert response
+
+
+def test_textgen_interactions_with_mute_video() -> None:
+    response = textgen_interactions_with_mute_video.create_interaction()
     assert response
 
 
